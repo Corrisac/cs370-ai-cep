@@ -1,0 +1,47 @@
+{
+  "applicant": {
+    "matric_pct": 80.8,
+    "hssc_pct": 77.6,
+    "entry_test": 56.9,
+    "reference_score": 6.0
+  },
+  "group": {
+    "income_band": 0,
+    "rural": 0,
+    "female": 1
+  },
+  "score": 0.5524631365561465,
+  "threshold": 0.56,
+  "recommendation": "not recommended",
+  "sent_to_human_review": true,
+  "top_factors": [
+    {
+      "feature": "matric_pct",
+      "value": 80.8,
+      "typical": 73.8,
+      "effect_on_score": 0.3805554193634251
+    },
+    {
+      "feature": "hssc_pct",
+      "value": 77.6,
+      "typical": 70.7,
+      "effect_on_score": 0.24865232247701652
+    },
+    {
+      "feature": "reference_score",
+      "value": 6.0,
+      "typical": 7.0,
+      "effect_on_score": -0.10171980671063019
+    },
+    {
+      "feature": "entry_test",
+      "value": 56.9,
+      "typical": 56.1,
+      "effect_on_score": -0.0316339429418514
+    }
+  ],
+  "counterfactual": {
+    "feature": "entry_test",
+    "points_needed": 2
+  }
+}

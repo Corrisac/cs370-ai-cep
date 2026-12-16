@@ -1,0 +1,43 @@
+|--- hssc_pct <= 74.5
+|   |--- entry_test <= 58.4
+|   |   |--- matric_pct <= 79.4
+|   |   |   |--- extracurricular <= 3.5
+|   |   |   |   |--- class: 0
+|   |   |   |--- extracurricular >  3.5
+|   |   |   |   |--- class: 0
+|   |   |--- matric_pct >  79.4
+|   |   |   |--- class: 0
+|   |--- entry_test >  58.4
+|   |   |--- english_score <= 65.5
+|   |   |   |--- income_band <= 0.5
+|   |   |   |   |--- class: 0
+|   |   |   |--- income_band >  0.5
+|   |   |   |   |--- class: 0
+|   |   |--- english_score >  65.5
+|   |   |   |--- hssc_pct <= 70.6
+|   |   |   |   |--- class: 0
+|   |   |   |--- hssc_pct >  70.6
+|   |   |   |   |--- class: 1
+|--- hssc_pct >  74.5
+|   |--- matric_pct <= 78.5
+|   |   |--- extracurricular <= 3.5
+|   |   |   |--- entry_test <= 60.8
+|   |   |   |   |--- class: 0
+|   |   |   |--- entry_test >  60.8
+|   |   |   |   |--- class: 1
+|   |   |--- extracurricular >  3.5
+|   |   |   |--- entry_test <= 61.4
+|   |   |   |   |--- class: 1
+|   |   |   |--- entry_test >  61.4
+|   |   |   |   |--- class: 1
+|   |--- matric_pct >  78.5
+|   |   |--- monthly_income_k <= 63.5
+|   |   |   |--- matric_pct <= 83.3
+|   |   |   |   |--- class: 0
+|   |   |   |--- matric_pct >  83.3
+|   |   |   |   |--- class: 1
+|   |   |--- monthly_income_k >  63.5
+|   |   |   |--- entry_test <= 58.5
+|   |   |   |   |--- class: 1
+|   |   |   |--- entry_test >  58.5
+|   |   |   |   |--- class: 1

@@ -1,0 +1,51 @@
+kind,level,model,accuracy_vs_past
+missing,0.0,Symbolic rules,0.855
+missing,0.0,Neural network,0.892
+missing,0.0,Genetic algorithm,0.9
+missing,0.0,Ensemble,0.902
+missing,0.0,Hybrid (ours),0.88
+missing,0.1,Symbolic rules,0.8455999999999999
+missing,0.1,Neural network,0.8834
+missing,0.1,Genetic algorithm,0.8926000000000001
+missing,0.1,Ensemble,0.8912000000000001
+missing,0.1,Hybrid (ours),0.8692
+missing,0.2,Symbolic rules,0.8278000000000001
+missing,0.2,Neural network,0.8724000000000001
+missing,0.2,Genetic algorithm,0.8812000000000001
+missing,0.2,Ensemble,0.8844000000000001
+missing,0.2,Hybrid (ours),0.8521999999999998
+missing,0.3,Symbolic rules,0.8078
+missing,0.3,Neural network,0.8555999999999999
+missing,0.3,Genetic algorithm,0.868
+missing,0.3,Ensemble,0.8688
+missing,0.3,Hybrid (ours),0.8328
+missing,0.4,Symbolic rules,0.7708
+missing,0.4,Neural network,0.8306000000000001
+missing,0.4,Genetic algorithm,0.8533999999999999
+missing,0.4,Ensemble,0.8462
+missing,0.4,Hybrid (ours),0.8092
+noise,0.0,Symbolic rules,0.855
+noise,0.0,Neural network,0.892
+noise,0.0,Genetic algorithm,0.9
+noise,0.0,Ensemble,0.902
+noise,0.0,Hybrid (ours),0.88
+noise,0.25,Symbolic rules,0.8513999999999999
+noise,0.25,Neural network,0.882
+noise,0.25,Genetic algorithm,0.892
+noise,0.25,Ensemble,0.8926000000000001
+noise,0.25,Hybrid (ours),0.8662000000000001
+noise,0.5,Symbolic rules,0.8246
+noise,0.5,Neural network,0.8695999999999999
+noise,0.5,Genetic algorithm,0.8684000000000001
+noise,0.5,Ensemble,0.8796000000000002
+noise,0.5,Hybrid (ours),0.8502000000000001
+noise,0.75,Symbolic rules,0.8022
+noise,0.75,Neural network,0.8552
+noise,0.75,Genetic algorithm,0.842
+noise,0.75,Ensemble,0.8577999999999999
+noise,0.75,Hybrid (ours),0.8351999999999998
+noise,1.0,Symbolic rules,0.7598
+noise,1.0,Neural network,0.8324
+noise,1.0,Genetic algorithm,0.8042000000000001
+noise,1.0,Ensemble,0.8304
+noise,1.0,Hybrid (ours),0.8042
