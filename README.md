@@ -52,3 +52,11 @@ node report\build_report.js
 ```
 
 The report text lives in `report/content.js`, and `report/build_report.js` turns it into `report/CS370_CEP_Report.docx`, an 8-page single-column Word document. A PDF copy is next to it.
+
+## Phase 4: presentation
+
+```powershell
+node report\build_deck.js
+```
+
+This writes `report/CS370_CEP_Slides.pptx`: 17 main slides and 3 backup slides, with speaker notes on every slide that say who presents it. Every slide uses PowerPoint's Morph transition. Objects named with a `!!` prefix are matched across slides: the four approach cards, the "largest gap" meter, and the architecture zoom. Morph needs PowerPoint 2019 or Microsoft 365; older versions fall back to a fade.
