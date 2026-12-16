@@ -43,3 +43,12 @@ It takes about 2 minutes. The results go to `experiment/results/`: start with `s
 This writes two diagrams to `diagrams/`, each as a 300-dpi PNG and an SVG:
 - `architecture`: the system architecture, with Part C items 1–6 numbered;
 - `applicant_journey`: one applicant's path through the system, from application to appeal, showing where humans decide.
+
+## Phase 2: report
+
+```powershell
+cd report; npm install; cd ..
+node report\build_report.js
+```
+
+The report text lives in `report/content.js`, and `report/build_report.js` turns it into `report/CS370_CEP_Report.docx`, an 8-page single-column Word document. A PDF copy is next to it.
