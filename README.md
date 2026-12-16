@@ -33,3 +33,13 @@ py -3.13 -m venv .venv
 ```
 
 It takes about 2 minutes. The results go to `experiment/results/`: start with `summary.md`. The charts are in `experiment/results/figures/`.
+
+## Phase 3: diagrams
+
+```powershell
+.\.venv\Scripts\python diagrams\draw_diagrams.py
+```
+
+This writes two diagrams to `diagrams/`, each as a 300-dpi PNG and an SVG:
+- `architecture`: the system architecture, with Part C items 1–6 numbered;
+- `applicant_journey`: one applicant's path through the system, from application to appeal, showing where humans decide.
