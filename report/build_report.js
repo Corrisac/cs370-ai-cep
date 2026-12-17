@@ -120,7 +120,7 @@ function render(blocks) {
     else if (b.table) out.push(...table(b.table));
     else if (b.fig) out.push(...figure(b.fig));
     else if (b.refs) b.refs.forEach((r, i) => out.push(new Paragraph({
-      spacing: { before: 0, after: 50, line: 240 }, indent: { left: 440, hanging: 440 },
+      spacing: { before: 0, after: 25, line: 240 }, indent: { left: 440, hanging: 440 },
       tabStops: [{ type: "left", position: 440 }], children: runs(`[${i + 1}]\t${r}`, { size: 18 }),
     })));
   }

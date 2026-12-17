@@ -13,7 +13,7 @@ module.exports = {
     "compute needs, robustness, and fitness for high-stakes use. A small study on 5,000 synthetic applicants supports the comparison. " +
     "Every approach, when tuned for accuracy alone, copied the historical bias: admit rates differed by up to 22 percentage points between groups. " +
     "We propose a hybrid: a public rules gate, a genetic algorithm that chooses input fields under a fairness penalty, and a reweighed " +
-    "ensemble whose recommendations always go to human reviewers. The hybrid cut the largest group gap from 21.8 to 8.9 points. " +
+    "ensemble whose recommendations always go to human reviewers. The hybrid cut the largest group gap from 21.8 to 8.9 points and raised the lowest group admit-rate ratio from 0.45 to 0.72, still short of the four-fifths (0.80) line. " +
     "It agreed 2.2 points less with past decisions, but was 3.8 points more accurate at identifying truly qualified applicants. " +
     "We set out the safeguards, the architecture and an ethical risk assessment, and defend each trade-off.",
   keywords: "admission decisions, algorithmic fairness, explainable AI, genetic algorithms, ensemble learning, human oversight",
@@ -155,20 +155,20 @@ module.exports = {
     } },
     { table: {
       caption: "Measured results on 1,000 synthetic test applicants",
-      cols: [2.2, 1.2, 1.2, 1.15, 1.15, 1.35, 1.6],
-      align: ["l", "c", "c", "c", "c", "c", "c"],
-      head: ["Model", "Agreement with past", "Accuracy vs truth", "Income gap", "Rural gap", "Qualified-income gap", "Size"],
+      cols: [2.0, 1.15, 1.15, 1.0, 1.0, 1.25, 1.05, 1.25],
+      align: ["l", "c", "c", "c", "c", "c", "c", "c"],
+      head: ["Model", "Agreement with past", "Accuracy vs truth", "Income gap", "Rural gap", "Qualified-income gap", "Four-fifths ratio", "Size"],
       highlight: [4], size: 16,
       rows: [
-        ["Symbolic rules (tree, depth 4)", "85.5%", "85.5%", "17.0", "14.1", "28.5", "15 rules"],
-        ["Neural network (32–16)", "89.2%", "85.4%", "21.3", "21.6", "33.5", "1,345 weights"],
-        ["Genetic algorithm (λ = 0)", "90.0%", "85.8%", "20.6", "15.7", "31.3", "16 weights"],
-        ["Ensemble (all fields)", "90.2%", "86.4%", "21.8", "20.3", "38.6", "~500 trees"],
-        ["**Our hybrid (Section 5)**", "**88.0%**", "**90.2%**", "**6.6**", "**8.9**", "**14.1**", "4 fields + gate"],
+        ["Symbolic rules (tree, depth 4)", "85.5%", "85.5%", "17.0", "14.1", "28.5", "0.52", "15 rules"],
+        ["Neural network (32–16)", "89.2%", "85.4%", "21.3", "21.6", "33.5", "0.45", "1,345 weights"],
+        ["Genetic algorithm (λ = 0)", "90.0%", "85.8%", "20.6", "15.7", "31.3", "0.50", "16 weights"],
+        ["Ensemble (all fields)", "90.2%", "86.4%", "21.8", "20.3", "38.6", "0.45", "~500 trees"],
+        ["**Our hybrid (Section 5)**", "**88.0%**", "**90.2%**", "**6.6**", "**8.9**", "**14.1**", "**0.72**", "4 fields + gate"],
       ],
-      note: "Gaps are in percentage points (advantaged minus disadvantaged group). Qualified-income gap = difference in admit rates among truly qualified applicants only (equal opportunity [16]).",
+      note: "Gaps are in percentage points (advantaged minus disadvantaged group). Qualified-income gap = difference in admit rates among truly qualified applicants only (equal opportunity [16]). Four-fifths ratio = lowest group admit rate ÷ highest, worst of income, region and gender; below 0.80 signals adverse impact [17].",
     } },
-    { fig: { file: "experiment/results/figures/fig_tradeoff.png", width: 540,
+    { fig: { file: "experiment/results/figures/fig_tradeoff.png", width: 500,
       caption: "Trade-off between fairness and accuracy. Left: agreement with past (biased) decisions. Right: accuracy against true qualification. " +
         "Moving from the most accurate ensemble to our hybrid costs 2.2 pp of agreement with the past and gains 3.8 pp of real accuracy." } },
     { p: "**What the comparison shows.** No single approach wins on every criterion:" },
@@ -227,7 +227,7 @@ module.exports = {
       caption: "Responsible-AI principles with technical and organisational safeguards",
       cols: [1.25, 3.2, 3.0], boldFirst: true, size: 16, split: true,
       rows: [
-        ["Fairness", "Sensitive fields removed from model inputs. GA drops proxy fields. Reweighing. Fairness-aware threshold. Gap dashboard for income, region, gender and disability. A gap above 5 pp blocks a model update.",
+        ["Fairness", "Sensitive fields removed from model inputs. GA drops proxy fields. Reweighing. Fairness-aware threshold. Gap dashboard for income, region, gender and disability. Any group ratio below 0.80 (four-fifths rule [17]) raises an alert and blocks automatic release of a model update.",
           "Ethics board sets and reviews fairness targets. Yearly independent audit with a published summary."],
         ["Privacy", "Collect only needed fields. Encryption at rest and in transit. Sensitive fields kept in a separate vault, readable only by the fairness monitor. Role-based access with an access log. Pseudonymised training data.",
           "Data-protection impact assessment before launch [3], [4]. Retention limit, then deletion. A named data-protection officer."],
@@ -247,7 +247,7 @@ module.exports = {
 
     // ------------------------------------------------------------------ 7
     { h1: "Proposed System Architecture" },
-    { fig: { file: "diagrams/architecture.png", width: 640,
+    { fig: { file: "diagrams/architecture.png", width: 600,
       caption: "Conceptual architecture. Numbered badges match Part C items 1–6. The dashed line shows that sensitive fields reach only the fairness monitor, never the model." } },
     { p: "Fig. 2 shows how the selected approach and the safeguards fit together:" },
     { bullets: [
@@ -256,7 +256,7 @@ module.exports = {
       "**(2) AI decision support.** The rules gate, the GA-selected fields and the ensemble produce a recommendation with a confidence " +
       "score. Scholarships are ranked separately on merit and financial need.",
       "**(3) Fairness and bias monitoring.** Every score is logged. Using sensitive fields from the vault, the monitor tracks group " +
-      "gaps, raises an alert above 5 pp, and blocks a model update that fails the check.",
+      "gaps and the four-fifths ratio. It raises an alert when any group falls below 0.80 and blocks a model update that fails the check until the ethics board reviews it.",
       "**(4) Explainability and transparency.** This module attaches reasons and counterfactuals for both the reviewer and the decision letter.",
       "**(5) Privacy.** Privacy controls cover the whole pipeline.",
       "**(6) Human review and final decision.** The committee reviews all flagged cases plus a random sample, may override with a logged " +
@@ -273,7 +273,7 @@ module.exports = {
       align: ["l", "c", "c", "l", "l"], size: 16,
       head: ["Risk", "L", "I", "Mitigation", "Owner"],
       rows: [
-        ["Model copies historical bias against low-income or rural applicants", "H", "H", "Sensitive fields excluded; GA fairness penalty; reweighing; 5 pp gap alert blocks release", "Ethics board"],
+        ["Model copies historical bias against low-income or rural applicants", "H", "H", "Sensitive fields excluded; GA fairness penalty; reweighing; four-fifths (0.80) alert blocks release", "Ethics board"],
         ["Proxy fields reintroduce bias (school type, English score)", "H", "M", "GA proxy screening; field-level gap checks before each release", "Data science team"],
         ["Reviewers rubber-stamp scores (automation bias)", "M", "H", "Reasons shown, not just scores; random-sample reviews; override-rate monitoring; training", "Admissions director"],
         ["Leak or misuse of financial or sensitive data", "M", "H", "Encryption; separate vault; least-privilege access; access logs; retention limit", "Data-protection officer"],
@@ -286,25 +286,27 @@ module.exports = {
 
     // ------------------------------------------------------------------ 9
     { h1: "Defending Ethical Choices Against Accuracy" },
-    { fig: { file: "experiment/results/figures/fig_fairness_ladder.png", width: 500,
+    { fig: { file: "experiment/results/figures/fig_fairness_ladder.png", width: 420,
       caption: "Adding safeguards one at a time to the most accurate ensemble. The largest admit-rate gap falls from 21.8 to 8.9 pp, while agreement with past decisions falls only from 90.2% to 88.0%." } },
-    { p: "Our design gives up some measured accuracy. We defend this on four grounds." },
+    { p: "Our design gives up some measured accuracy. We defend this on four grounds, then state one open problem." },
     { p: "**1. The lost \"accuracy\" is mostly accuracy at repeating bias.** Agreement with past decisions fell 2.2 pp (about 22 of " +
       "1,000 applicants). Accuracy against true qualification *rose* from 86.4% to 90.2%. The qualified-applicant income gap fell from " +
       "38.6 to 14.1 pp. The decisions that changed mostly went to qualified low-income and rural applicants whom the biased model rejected." },
     { p: "**2. Some choices are not up for trade.** Using gender, income or region to rank applicants is direct discrimination. These " +
       "are special-category data under data-protection law [4]. The EU AI Act also requires high-risk systems to examine and reduce " +
       "bias [2]. A more accurate model that breaks these rules is not acceptable." },
-    { p: "**3. We stopped before fairness became harmful.** In our sweep, every λ from 0.25 up removed most of the gap: the largest gap " +
-      "fell from 14.1 pp at λ = 0 to between 7.7 and 10.9 pp. Higher λ did not help steadily; λ = 0.5 was worse than λ = 0.25. " +
-      "So beyond this point the differences are mostly noise from a single GA run, and we keep λ = 1 with four fields, which is the " +
-      "simplest model to explain. Forcing a zero gap would require group-specific thresholds, which is a different kind of unequal treatment. The " +
+    { p: "**3. We stopped before fairness became harmful.** In our sweep, every λ from 0.25 up cut the largest gap from " +
+      "14.1 pp (λ = 0) to 7.7–10.9 pp, but not steadily (λ = 0.5 was worse than 0.25), so differences beyond that are mostly " +
+      "single-run noise. We keep λ = 1, whose four fields are the simplest to explain. Forcing a zero gap would require group-specific thresholds, which is a different kind of unequal treatment. The " +
       "remaining gap partly reflects real differences in measured preparation. Those are better addressed with human review, need-based " +
-      "scholarships and outreach than by bending the model. The ethics board records λ and the 5 pp limit and reviews them every year." },
+      "scholarships and outreach than by bending the model. The ethics board records λ and the 0.80 limit and reviews them every year." },
     { p: "**4. We report our own trade-offs.** The hard eligibility gate *raised* the qualified-income gap from 11.0 to 14.1 pp. " +
       "We keep the gate because the minimums are public university policy. In response, near-threshold cases go to humans, and the " +
       "risk register asks for the cut-offs to be reviewed. Our hybrid is also slightly less robust to missing data than the full " +
       "ensemble (−7.1 vs −5.6 pp), because it uses fewer fields. This is why missing key data always triggers human review." },
+    { p: "**5. Our hybrid does not yet pass our own monitor.** Its lowest ratio is 0.72 for rural applicants (income 0.79, gender 0.88), " +
+      "up from 0.45 but below 0.80; no λ in our sweep passes (best 0.76). So our own alert fires and the model cannot go live without " +
+      "ethics-board review. A pilot would send every rural and low-income case near the cut-off to a human." },
 
     // ------------------------------------------------------------------ 10
     { h1: "Limitations and Conclusion" },
@@ -322,7 +324,7 @@ module.exports = {
       "a reweighed, explained ensemble for ranking.",
     ] },
     { p: "It sits inside a privacy-protecting, monitored and human-led process. It stays within 2.2 pp of the ensemble's accuracy, greatly reduces " +
-      "group gaps, and leaves every consequential decision with an accountable person." },
+      "group gaps (though not yet to the four-fifths line), and leaves every consequential decision with an accountable person." },
 
     // ------------------------------------------------------------------ refs
     { h1: "References", unnumbered: true },
@@ -343,6 +345,7 @@ module.exports = {
       "M. Mitchell *et al.*, \"Model cards for model reporting,\" in *Proc. Conf. on Fairness, Accountability, and Transparency*, 2019, pp. 220–229.",
       "J. H. Holland, *Adaptation in Natural and Artificial Systems*. Ann Arbor, MI, USA: University of Michigan Press, 1975.",
       "M. Hardt, E. Price and N. Srebro, \"Equality of opportunity in supervised learning,\" in *Advances in Neural Information Processing Systems 29*, 2016, pp. 3315–3323.",
+      "U.S. Equal Employment Opportunity Commission *et al.*, \"Uniform guidelines on employee selection procedures,\" 29 C.F.R. § 1607.4(D), 1978.",
     ] },
   ],
 };

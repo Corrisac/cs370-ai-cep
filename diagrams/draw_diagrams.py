@@ -244,8 +244,8 @@ def architecture():
     # 3 fairness band
     box(ax, 1.5, 1.5, 97, 10.6, "safe", r=1.4)
     header(ax, 3, 9.8, "Fairness & bias monitoring", "safe", "chart", 3)
-    chips = ["Gap dashboard: income ·\nregion · gender · disability", "Alert if any gap\n> 5 points",
-             "Gap too big → model\nupdate is blocked", "Re-tested after\nevery update",
+    chips = ["Gap dashboard: income ·\nregion · gender · disability", "Alert if any group\nratio < 0.80 (4/5 rule)",
+             "Alert → update blocked\nuntil ethics board review", "Re-tested after\nevery update",
              "Yearly independent\naudit + public report"]
     cw, gap, cx = (94 - 4 * 1.25) / 5, 1.25, 3
     for t in chips:

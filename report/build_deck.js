@@ -292,10 +292,11 @@ LADDER.forEach(([l, gap, past, truth], i) => {
   T(s, `${past.toFixed(1)}%`, { x: 9.55, y, w: 1.6, h: 0.6, fontSize: 16, color: K.ink2, align: "center", valign: "middle" });
   T(s, `${truth.toFixed(1)}%`, { x: 11.15, y, w: 1.6, h: 0.6, fontFace: HEAD, fontSize: 16, color: K.blueD, align: "center", valign: "middle" });
 });
-T(s, "Admit rate stays inside the seat limit (29–32%). Our hybrid: income gap 6.6 pp, rural 8.9 pp, gender −3.7 pp.", { x: M, y: 6.62, w: 12, h: 0.3, fontSize: 12, color: K.ink3 });
+T(s, "Admit rate stays inside the seat limit (29–32%). Hybrid gaps: income 6.6, rural 8.9, gender −3.7 pp. Four-fifths ratio 0.45 → 0.72 (passes at 0.80).", { x: M, y: 6.62, w: 12, h: 0.3, fontSize: 12, color: K.ink3 });
 s.addNotes(`[AASHIR, about 1 min]
 Here we start from the most accurate model and add one safeguard at a time, and the meter at the top shrinks with it.
 Removing the sensitive fields helps a little, 21.8 to 17, because other fields still act as proxies for income. The big step is the genetic algorithm's fair field choice, down to 9.5, because it drops proxies such as private school and English score. Reweighing and the fair cut-off bring it to 8.9.
+We also check the four-fifths rule: each group's admit rate should be at least 80 percent of the highest group's. The worst group's ratio rises from 0.45 to 0.72: a big improvement, but not yet a pass. Usman will come back to that.
 Agreement with past decisions falls only from 90.2 to 88 percent, and accuracy against the truth goes up from 86.4 to 90.2. Usman will come back to why that matters.`);
 
 // ================================================================= 9. ethical issues ranked
@@ -327,7 +328,7 @@ Then opacity, exclusion of applicants with unusual or missing records, and drift
 s = slide("Part B · Safeguards", "Seven principles, each with two safeguards", { kc: K.greenD, tw: 9 });
 meter(s, 8.9);
 const PRIN = [
-  ["Fairness", "No sensitive fields as inputs; GA drops proxies; reweighing; alert above 5 pp", "Ethics board sets targets; yearly audit"],
+  ["Fairness", "No sensitive fields as inputs; GA drops proxies; reweighing; four-fifths (0.80) alert", "Ethics board reviews every alert; yearly audit"],
   ["Privacy", "Minimal fields; encryption; sensitive vault; access log", "Impact assessment; deletion after a set time; DPO"],
   ["Transparency", "AI-use notice on the form; public model card", "Applicants can ask which data was used"],
   ["Explainability", "Top reasons + \"what would change it\" for every score", "Every letter states the main reasons"],
@@ -346,7 +347,7 @@ PRIN.forEach(([h, tech, org], i) => {
 });
 s.addNotes(`[AASHIR, about 1.5 min]
 For every principle in the brief we have both a technical safeguard, in blue, and an organisational one, in orange, because technology alone cannot be accountable.
-Fairness: sensitive fields are never inputs, the GA removes proxies, and a gap above 5 points raises an alert; the ethics board owns the targets.
+Fairness: sensitive fields are never inputs, the GA removes proxies, and if any group's admit rate falls below 80 percent of the highest group's, the four-fifths rule from US employment law, an alert fires and the model update is blocked until the ethics board reviews it.
 Privacy: minimal data, encryption, and the sensitive fields in a separate vault that only the fairness monitor can read.
 Transparency and explainability: applicants are told the AI is used, and every decision letter carries the main reasons and what would change the outcome.
 Accountability: everything is logged, and a named committee member signs each decision.
@@ -478,7 +479,7 @@ RISKS.forEach(([r, , , own], i) => {
 T(s, "Owner", { x: 10.6, y: 1.45, w: 2, h: 0.3, fontSize: 12, bold: true, color: K.ink3 });
 s.addNotes(`[USMAN, about 1 min]
 The risk assessment. On the left, each risk is placed by likelihood and impact; on the right, every risk has an owner, a real role in the university, not "the system". The full mitigations are in Table 4 of the report.
-The top-right risk is risk 1: the model copying historical bias, which is both likely and severe. It is mitigated by excluding sensitive fields, the GA fairness penalty, reweighing, and the 5-point alert that blocks a model release.
+The top-right risk is risk 1: the model copying historical bias, which is both likely and severe. It is mitigated by excluding sensitive fields, the GA fairness penalty, reweighing, and the four-fifths alert that blocks a model release.
 Risk 6 is one we found ourselves: the hard eligibility cut-off raised the gap among qualified applicants from 11 to 14 points. We keep it because the minimums are university policy, but near-threshold cases go to humans and the academic council reviews the cut-offs every year.`);
 
 // ================================================================= 16. defending ethics vs accuracy
@@ -488,7 +489,7 @@ const DEF = [
   ["−2.2 / +3.8", "The lost accuracy was accuracy at repeating bias", "Agreement with the past fell 2.2 pp; accuracy against true qualification rose 3.8 pp. The changed decisions went mostly to qualified low-income and rural applicants."],
   ["Not for trade", "Some choices are not up for negotiation", "Ranking by gender, income or region is direct discrimination and special-category data. A more accurate but unlawful model is not an option."],
   ["λ = 1", "We stopped before fairness did harm", "Beyond λ ≈ 0.25 the gains were noise. A forced zero gap needs group-specific cut-offs: another kind of unequal treatment."],
-  ["11 → 14 pp", "We report our own trade-offs", "The public eligibility gate widened one gap. We kept it, sent near-threshold cases to humans, and put the cut-offs on the risk register."],
+  ["0.72 < 0.80", "We report our own shortfalls", "Our hybrid still fails the four-fifths rule for rural applicants, so our own alert fires: no launch without ethics-board review. The eligibility gate also widened one gap (11 → 14 pp)."],
 ];
 DEF.forEach(([big, h, b], i) => {
   const x = M + (i % 2) * 6.15, y = 1.8 + Math.floor(i / 2) * 2.5;
@@ -502,13 +503,13 @@ Finally, the question every marker will ask: you gave up accuracy, can you defen
 One: the accuracy we lost was accuracy at repeating the past. Agreement with old decisions fell 2.2 points, but accuracy at finding truly qualified students rose 3.8 points. The decisions that changed were mostly qualified poor and rural applicants the biased model rejected.
 Two: some choices are not trade-offs at all. Using gender or income to rank people is discrimination, and the law treats that data as special. No accuracy gain justifies it.
 Three: we did not push fairness at any price. Beyond a small fairness weight the gains were noise, and forcing a zero gap would need different cut-offs per group, which is unequal treatment of another kind. The rest is better handled by human review, need-based scholarships and outreach.
-Four: we are honest about our own costs. Our eligibility gate made one gap worse, from 11 to 14 points. We kept it, because the minimums are public policy, and put it on the risk register.`);
+Four: we are honest about our own shortfalls. Our hybrid's worst group ratio is 0.72 for rural applicants, income 0.79, gender 0.88, so it does not yet pass the four-fifths rule, and no fairness weight we tried does. Our own alert would fire, so it cannot launch without ethics-board review, and every rural or low-income case near the cut-off goes to a person. Our eligibility gate also made one gap worse, from 11 to 14 points; we kept it because the minimums are public policy, and put it on the risk register.`);
 
 // ================================================================= 17. conclusion + questions
 s = slide("Conclusion", "AI recommends. Safeguards check. People decide.");
 [["1", "No single approach is enough", "Accurate models copied bias; readable rules were too crude."],
  ["2", "A hybrid takes the best of three", "Rules for policy, a GA for fair field choice, an ensemble for ranking."],
- ["3", "Gap 21.8 → 8.9 pp", "For 2.2 pp of agreement with the past, and +3.8 pp of real accuracy."],
+ ["3", "Gap 21.8 → 8.9 pp", "Ratio 0.45 → 0.72 (not yet 0.80). Cost: 2.2 pp agreement; +3.8 pp real accuracy."],
  ["4", "Humans own every decision", "Review, sign-off, logged overrides and appeals."]].forEach(([n, h, b], i) => {
   const y = 1.8 + i * 1.15;
   T(s, n, { x: M, y, w: 0.6, h: 0.6, fontFace: HEAD, fontSize: 28, color: K.blue });
@@ -526,20 +527,20 @@ T(s, [
   { text: "Ameer Usman", options: { bold: true } }, { text: "  509042", options: { color: K.blue } },
 ], { x: 8.4, y: 4.7, w: 4.3, h: 1.2, fontSize: 15, align: "center", paraSpaceAfter: 4, objectName: "!!names" });
 s.addNotes(`[USMAN, about 30 s]
-To conclude: no single approach is enough; accurate models copied bias and readable rules were too crude. Our hybrid takes the best of three, cuts the largest gap from 21.8 to 8.9 points, and is more accurate on the truth. And every decision is made, signed and answerable by a person.
+To conclude: no single approach is enough; accurate models copied bias and readable rules were too crude. Our hybrid takes the best of three, cuts the largest gap from 21.8 to 8.9 points, and is more accurate on the truth. It is not yet at the four-fifths line, and we say so. And every decision is made, signed and answerable by a person.
 AI recommends, safeguards check, people decide. Thank you; we are happy to take questions. Backup slides follow for the trade-off sweep, scholarships and robustness, and a worked explanation.`);
 
 // ================================================================= backup slides
 s = slide("Backup · Trade-off sweep", "How the fairness weight λ changes the result");
 s.addTable([
-  ["λ", "Agree with past", "Accuracy vs truth", "Largest gap", "Fields kept"].map((t) => ({ text: t, options: { bold: true, color: "FFFFFF", fill: { color: K.blueD } } })),
-  ...[["0", "89.8%", "87.8%", "14.1 pp", "7"], ["0.25", "88.3%", "89.9%", "9.1 pp", "6"], ["0.5", "88.2%", "90.6%", "10.9 pp", "8"],
-    ["1  (chosen)", "88.0%", "90.2%", "8.9 pp", "4"], ["2", "88.1%", "90.5%", "7.7 pp", "6"], ["4", "88.1%", "90.5%", "7.7 pp", "6"]]
+  ["λ", "Agree with past", "Accuracy vs truth", "Largest gap", "4/5 ratio", "Fields"].map((t) => ({ text: t, options: { bold: true, color: "FFFFFF", fill: { color: K.blueD } } })),
+  ...[["0", "89.8%", "87.8%", "14.1 pp", "0.59", "7"], ["0.25", "88.3%", "89.9%", "9.1 pp", "0.74", "6"], ["0.5", "88.2%", "90.6%", "10.9 pp", "0.68", "8"],
+    ["1  (chosen)", "88.0%", "90.2%", "8.9 pp", "0.72", "4"], ["2", "88.1%", "90.5%", "7.7 pp", "0.76", "6"], ["4", "88.1%", "90.5%", "7.7 pp", "0.76", "6"]]
     .map((r, i) => r.map((t) => ({ text: t, options: { bold: i === 3, fill: { color: i === 3 ? K.blueL : (i % 2 ? K.panel : K.bg) } } }))),
-], { x: M, y: 1.8, w: 7.6, colW: [1.6, 1.5, 1.6, 1.4, 1.5], fontFace: BODY, fontSize: 15, color: K.ink, rowH: 0.55, valign: "middle", align: "center", border: { type: "solid", pt: 0.5, color: K.line } });
-T(s, bullets(["Any λ ≥ 0.25 removes most of the gap", "The effect is not steady (0.5 is worse than 0.25): one GA run per λ, so small differences are noise", "λ = 1 keeps only 4 fields: the simplest model to explain", "The ethics board records λ and reviews it yearly"]),
+], { x: M, y: 1.8, w: 7.6, colW: [1.5, 1.35, 1.45, 1.25, 1.1, 0.95], fontFace: BODY, fontSize: 14, color: K.ink, rowH: 0.55, valign: "middle", align: "center", border: { type: "solid", pt: 0.5, color: K.line } });
+T(s, bullets(["Any λ ≥ 0.25 removes most of the gap", "The effect is not steady (0.5 is worse than 0.25): one GA run per λ, so small differences are noise", "λ = 1 keeps only 4 fields: the simplest model to explain", "No λ reaches the 0.80 line (best 0.76)", "The ethics board records λ and reviews it yearly"]),
   { x: 8.6, y: 1.8, w: 4.2, h: 4.5, fontSize: 15, color: K.ink2, paraSpaceAfter: 10 });
-s.addNotes("Backup. If asked why λ = 1 and not 2: λ = 2 gave 7.7 pp, but the sweep is not monotonic and each point is one GA run, so we chose the simplest model among the good ones. In a real deployment we would repeat with several seeds.");
+s.addNotes("Backup. If asked why λ = 1 and not 2: λ = 2 gave 7.7 pp, but the sweep is not monotonic and each point is one GA run, so we chose the simplest model among the good ones. λ = 2 also has a slightly better four-fifths ratio, 0.76 against 0.72, but neither passes 0.80, so the choice does not change the conclusion. In a real deployment we would repeat with several seeds.");
 
 s = slide("Backup · Scholarships and robustness", "Rare classes and messy data");
 s.addTable([
@@ -573,7 +574,7 @@ T(s, "Main reasons (effect on score vs a typical applicant)", { x: 6.7, y: 1.8, 
 });
 s.addShape(pres.shapes.LINE, { x: 10.0, y: 2.3, w: 0, h: 3.1, line: { color: K.ink3, width: 1 } });
 T(s, "Method: permutation importance for the global view; for one applicant, each field is set to the typical (median) value and the score change is measured.", { x: 6.7, y: 5.6, w: 6.0, h: 0.9, fontSize: 12, color: K.ink3 });
-s.addNotes("Backup. This is a real applicant from our test set. Their score is 0.55 against a cut-off of 0.56, so the model alone would not recommend her; because they are within 0.05 of the cut-off she goes to a human. The letter would state the main reasons and that 2 more entry-test points would change the recommendation.");
+s.addNotes("Backup. This is a real applicant from our test set. Their score is 0.55 against a cut-off of 0.56, so the model alone would not recommend them; because they are within 0.05 of the cut-off they go to a human. The letter would state the main reasons and that 2 more entry-test points would change the recommendation.");
 
 // ---------------------------------------------------------------- write, then add Morph to every slide
 const MORPH = '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">' +
