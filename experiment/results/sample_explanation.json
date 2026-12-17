@@ -10,7 +10,7 @@
     "rural": 0,
     "female": 1
   },
-  "score": 0.5524631365561465,
+  "score": 0.5524631365561464,
   "threshold": 0.56,
   "recommendation": "not recommended",
   "sent_to_human_review": true,
@@ -19,25 +19,25 @@
       "feature": "matric_pct",
       "value": 80.8,
       "typical": 73.8,
-      "effect_on_score": 0.3805554193634251
+      "effect_on_score": 0.38055541936342496
     },
     {
       "feature": "hssc_pct",
       "value": 77.6,
       "typical": 70.7,
-      "effect_on_score": 0.24865232247701652
+      "effect_on_score": 0.2486523224770164
     },
     {
       "feature": "reference_score",
       "value": 6.0,
       "typical": 7.0,
-      "effect_on_score": -0.10171980671063019
+      "effect_on_score": -0.10171980671063041
     },
     {
       "feature": "entry_test",
       "value": 56.9,
       "typical": 56.1,
-      "effect_on_score": -0.0316339429418514
+      "effect_on_score": -0.03163394294185151
     }
   ],
   "counterfactual": {

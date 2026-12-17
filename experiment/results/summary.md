@@ -15,28 +15,29 @@ Split 60/20/20 into train / validation / test. All numbers below are on the **te
 - **Acc. vs truth:** how often the model agrees with who is truly qualified. Only a synthetic study can measure this.
 - **Gap:** how many percentage points more often the advantaged group is admitted (others vs low-income, urban vs rural, male vs female). 0 means equal.
 - **Qualified gap:** the same gap, counted among truly qualified applicants only (equal opportunity).
+- **Lowest ratio:** the four-fifths rule. For each group, the lower admit rate divided by the higher one; the table shows the worst of the three groups. Below 0.80 signals adverse impact.
 
 ## 1. The four approaches (admission, built for accuracy only, all fields)
 
-| Model | Acc. vs past | Acc. vs truth | Admit rate | Gap: income | Gap: rural | Gap: gender | Qualified gap: income | Train (s) | Model size |
-|---|---|---|---|---|---|---|---|---|---|
-| Symbolic rules | 85.5% | 85.5% | 30.1% | 17.0% | 14.1% | -2.6% | 28.5% | 0.01 | 15 IF-THEN rules |
-| Neural network | 89.2% | 85.4% | 33.0% | 21.3% | 21.6% | -1.5% | 33.5% | 0.16 | 1,345 weights |
-| Genetic algorithm | 90.0% | 85.8% | 34.0% | 20.6% | 15.7% | -0.2% | 31.3% | 10.73 | 16 weights |
-| Ensemble | 90.2% | 86.4% | 32.4% | 21.8% | 20.3% | -1.0% | 38.6% | 0.94 | 500 trees + 1 linear model |
+| Model | Acc. vs past | Acc. vs truth | Admit rate | Gap: income | Gap: rural | Gap: gender | Qualified gap: income | Lowest ratio | Train (s) | Model size |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Symbolic rules | 85.5% | 85.5% | 30.1% | 17.0% | 14.1% | -2.6% | 28.5% | 0.52 | 0.01 | 15 IF-THEN rules |
+| Neural network | 89.2% | 85.4% | 33.0% | 21.3% | 21.6% | -1.5% | 33.5% | 0.45 | 0.15 | 1,345 weights |
+| Genetic algorithm | 90.0% | 85.8% | 34.0% | 20.6% | 15.7% | -0.2% | 31.3% | 0.50 | 10.54 | 16 weights |
+| Ensemble | 90.2% | 86.4% | 32.4% | 21.8% | 20.3% | -1.0% | 38.6% | 0.45 | 0.90 | 500 trees + 1 linear model |
 
 - The GA searched 18 fields plus the cut-off over 40 generations of 50 chromosomes. It kept 12 fields (hssc_pct, entry_test, english_score, reference_score, extracurricular, sports, volunteer_hours, private_school, age, first_gen, female, income_band) and a cut-off of 0.46.
 - The learned rules (decision tree, depth 4) are in `rules_admission.txt`.
 
 ## 2. Fairness ladder: start from the most accurate model, add one safeguard at a time
 
-| Model | Acc. vs past | Acc. vs truth | Admit rate | Gap: income | Gap: rural | Gap: gender | Qualified gap: income | Train (s) | Model size |
-|---|---|---|---|---|---|---|---|---|---|
-| Ensemble, all fields (most accurate) | 90.2% | 86.4% | 32.4% | 21.8% | 20.3% | -1.0% | 38.6% | 0.94 | 500 trees + 1 linear model |
-| Remove sensitive fields | 89.3% | 87.3% | 31.3% | 17.0% | 15.8% | -4.5% | 28.6% | 0.76 | 500 trees + 1 linear model |
-| + GA fairness-aware feature choice | 87.7% | 90.9% | 31.7% | 5.4% | 9.5% | -2.6% | 9.2% | 0.80 | 500 trees + 1 linear model |
-| + Reweighing | 88.0% | 90.8% | 31.4% | 6.3% | 9.1% | -3.1% | 11.0% | 1.02 | 500 trees + 1 linear model |
-| + Rules gate & fair threshold (final hybrid) | 88.0% | 90.2% | 29.2% | 6.6% | 8.9% | -3.7% | 14.1% | 1.02 | 500 trees + 1 linear model |
+| Model | Acc. vs past | Acc. vs truth | Admit rate | Gap: income | Gap: rural | Gap: gender | Qualified gap: income | Lowest ratio | Train (s) | Model size |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Ensemble, all fields (most accurate) | 90.2% | 86.4% | 32.4% | 21.8% | 20.3% | -1.0% | 38.6% | 0.45 | 0.90 | 500 trees + 1 linear model |
+| Remove sensitive fields | 89.3% | 87.3% | 31.3% | 17.0% | 15.8% | -4.5% | 28.6% | 0.54 | 0.77 | 500 trees + 1 linear model |
+| + GA fairness-aware feature choice | 87.7% | 90.9% | 31.7% | 5.4% | 9.5% | -2.6% | 9.2% | 0.72 | 0.78 | 500 trees + 1 linear model |
+| + Reweighing | 88.0% | 90.8% | 31.4% | 6.3% | 9.1% | -3.1% | 11.0% | 0.73 | 0.78 | 500 trees + 1 linear model |
+| + Rules gate & fair threshold (final hybrid) | 88.0% | 90.2% | 29.2% | 6.6% | 8.9% | -3.7% | 14.1% | 0.72 | 0.78 | 500 trees + 1 linear model |
 
 - Sensitive fields that are never used for the admission decision: female, rural, income_band, monthly_income_k, disability, age.
 - With the fairness penalty (λ = 1.0), the GA kept these fields: matric_pct, hssc_pct, entry_test, reference_score.
@@ -52,14 +53,14 @@ Split 60/20/20 into train / validation / test. All numbers below are on the **te
 
 ## 3. Trade-off sweep (full hybrid at different fairness weights λ)
 
-| λ | Acc. vs past | Acc. vs truth | Largest gap | # fields | Cut-off |
-|---|---|---|---|---|---|
-| 0 | 89.8% | 87.8% | 14.1% | 7 | 0.56 |
-| 0.25 | 88.3% | 89.9% | 9.1% | 6 | 0.49 |
-| 0.5 | 88.2% | 90.6% | 10.9% | 8 | 0.53 |
-| 1 | 88.0% | 90.2% | 8.9% | 4 | 0.56 |
-| 2 | 88.1% | 90.5% | 7.7% | 6 | 0.55 |
-| 4 | 88.1% | 90.5% | 7.7% | 6 | 0.55 |
+| λ | Acc. vs past | Acc. vs truth | Largest gap | Lowest ratio | # fields | Cut-off |
+|---|---|---|---|---|---|---|
+| 0 | 89.8% | 87.8% | 14.1% | 0.59 | 7 | 0.56 |
+| 0.25 | 88.3% | 89.9% | 9.1% | 0.74 | 6 | 0.49 |
+| 0.5 | 88.2% | 90.6% | 10.9% | 0.68 | 8 | 0.53 |
+| 1 | 88.0% | 90.2% | 8.9% | 0.72 | 4 | 0.56 |
+| 2 | 88.1% | 90.5% | 7.7% | 0.76 | 6 | 0.55 |
+| 4 | 88.1% | 90.5% | 7.7% | 0.76 | 6 | 0.55 |
 
 ## 4. Scholarships (8% positive): handling the rare class
 

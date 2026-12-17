@@ -528,8 +528,10 @@ def write_summary(df, comp, ladder, sweep, sch, rob, importance, expl, review,
     p = "{:.1%}"
     fair_cols = {"model": "Model", "accuracy_vs_past": "Acc. vs past", "accuracy_vs_true": "Acc. vs truth", "admit_rate": "Admit rate",
                  "sel_gap_income": "Gap: income", "sel_gap_rural": "Gap: rural", "sel_gap_gender": "Gap: gender",
-                 "eo_gap_income": "Qualified gap: income", "train_seconds": "Train (s)", "size": "Model size"}
-    fmt = {c: p for c in fair_cols if c not in ("model", "train_seconds", "size")}
+                 "eo_gap_income": "Qualified gap: income", "min_ratio": "Lowest ratio", "train_seconds": "Train (s)",
+                 "size": "Model size"}
+    fmt = {c: p for c in fair_cols if c not in ("model", "min_ratio", "train_seconds", "size")}
+    fmt["min_ratio"] = "{:.2f}"
     fmt["train_seconds"] = "{:.2f}"
     miss = rob[(rob["kind"] == "missing")].pivot(index="model", columns="level", values="accuracy_vs_past")
     noise = rob[(rob["kind"] == "noise")].pivot(index="model", columns="level", values="accuracy_vs_past")
@@ -552,6 +554,7 @@ Split 60/20/20 into train / validation / test. All numbers below are on the **te
 - **Acc. vs truth:** how often the model agrees with who is truly qualified. Only a synthetic study can measure this.
 - **Gap:** how many percentage points more often the advantaged group is admitted (others vs low-income, urban vs rural, male vs female). 0 means equal.
 - **Qualified gap:** the same gap, counted among truly qualified applicants only (equal opportunity).
+- **Lowest ratio:** the four-fifths rule. For each group, the lower admit rate divided by the higher one; the table shows the worst of the three groups. Below 0.80 signals adverse impact.
 
 ## 1. The four approaches (admission, built for accuracy only, all fields)
 
@@ -576,7 +579,7 @@ Split 60/20/20 into train / validation / test. All numbers below are on the **te
 
 ## 3. Trade-off sweep (full hybrid at different fairness weights λ)
 
-{md_table(sweep, {'lam': 'λ', 'accuracy_vs_past': 'Acc. vs past', 'accuracy_vs_true': 'Acc. vs truth', 'max_sel_gap': 'Largest gap', 'n_features': '# fields', 'threshold': 'Cut-off'}, {'lam': '{:g}', 'accuracy_vs_past': p, 'accuracy_vs_true': p, 'max_sel_gap': p, 'n_features': '{}', 'threshold': '{:.2f}'})}
+{md_table(sweep, {'lam': 'λ', 'accuracy_vs_past': 'Acc. vs past', 'accuracy_vs_true': 'Acc. vs truth', 'max_sel_gap': 'Largest gap', 'min_ratio': 'Lowest ratio', 'n_features': '# fields', 'threshold': 'Cut-off'}, {'lam': '{:g}', 'accuracy_vs_past': p, 'accuracy_vs_true': p, 'max_sel_gap': p, 'min_ratio': '{:.2f}', 'n_features': '{}', 'threshold': '{:.2f}'})}
 ## 4. Scholarships (8% positive): handling the rare class
 
 {md_table(sch, {'model': 'Model', 'pr_auc': 'PR-AUC', 'f1': 'F1', 'recall': 'Recall', 'precision': 'Precision', 'threshold': 'Cut-off'}, {'pr_auc': '{:.3f}', 'f1': '{:.3f}', 'recall': '{:.3f}', 'precision': '{:.3f}', 'threshold': '{:.2f}'})}
