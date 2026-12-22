@@ -1,351 +1,370 @@
-// Content of the CEP report. Built by report/build_report.js.
-// Markup inside strings: **bold**, *italic*. Numbers come from experiment/results/summary.md.
+// Text of the CEP report, version 2. Built by report/build_report.js.
+// Markup: **bold**, *italic*. {{name}} = a number from numbers.json. [@key] = reference.
+// {sec:key}, {tab:key}, {fig:key} = numbers filled in when the report is built.
 module.exports = {
-  kicker: "CS-370 Artificial Intelligence  ·  Complex Engineering Problem",
-  title: "A Responsible AI Design for University Admission and Scholarship Recommendation",
-  authors: [["Syed Muhammad Ali Jawwad", "510557"], ["Muhammad Aashir Aslam", "506616"], ["Ameer Usman", "509042"]],
-  affiliation: "BESE-30AB, Military College of Signals, National University of Sciences and Technology (NUST)  ·  December 2026",
-  stamp: "CS-370 CEP  ·  BESE-30AB  ·  Jawwad (510557), Aslam (506616), Usman (509042)",
+  title: "A Responsible Design for University Admission and Scholarship Recommendation",
+  authors: [["Syed M Ali Jawwad", "510557"], ["Ameer Usman", "509042"], ["Muhammad Aashir Aslam", "506616"]],
+  date: "22 December 2026",
   abstract:
-    "A university wants AI support for screening thousands of admission and scholarship applications. The data is incomplete, " +
-    "unbalanced and shaped by past decisions that favoured wealthier, urban applicants. We analyse four AI approaches for this task: " +
-    "symbolic rule learning, neural networks, genetic algorithms and ensembles. We compare them on accuracy, explainability, data and " +
-    "compute needs, robustness, and fitness for high-stakes use. A small study on 5,000 synthetic applicants supports the comparison. " +
-    "Every approach, when tuned for accuracy alone, copied the historical bias: admit rates differed by up to 22 percentage points between groups. " +
-    "We propose a hybrid: a public rules gate, a genetic algorithm that chooses input fields under a fairness penalty, and a reweighed " +
-    "ensemble whose recommendations always go to human reviewers. The hybrid cut the largest group gap from 21.8 to 8.9 points and raised the lowest group admit-rate ratio from 0.45 to 0.72, still short of the four-fifths (0.80) line. " +
-    "It agreed 2.2 points less with past decisions, but was 3.8 points more accurate at identifying truly qualified applicants. " +
-    "We set out the safeguards, the architecture and an ethical risk assessment, and defend each trade-off.",
-  keywords: "admission decisions, algorithmic fairness, explainable AI, genetic algorithms, ensemble learning, human oversight",
+    "Our task was to design an AI system that helps a university with thousands of admission and scholarship applications. The records are incomplete, and past decisions favoured richer and urban applicants. We built symbolic rules, a neural network, a genetic algorithm and an ensemble and tested them on 20 generated datasets of 5,000 applicants each. When they were trained on past decisions, all four copied the old bias and admitted low-income applicants at about 0.4 times the rate of others. We propose a hybrid instead. Published rules check eligibility, and a small logistic regression ranks applicants on their marks plus any useful extra fields chosen by a genetic algorithm. At most 15% of seats are kept for applicants from low-income or rural homes, and people make every final decision. On datasets we had not used for the design, the lowest group ratio rose from {{e_ratio}} to {{h_ratio}} and {{h_true}}% of decisions were correct, against {{e_true}}% for the ensemble. On real student records the system was fair but only slightly better than using the admission grade. We also cover scholarships, safeguards, the architecture, risks and limits.",
+  keywords: "admission, scholarships, fairness, explainable AI, forward chaining, genetic algorithms, human oversight",
 
   body: [
-    // ------------------------------------------------------------------ 1
-    { h1: "Introduction" },
-    { p: "Admission and scholarship decisions shape students' lives. An AI system that ranks applicants can speed up review and " +
-      "make it more consistent, but it can also hide unfairness behind a number. In 2020, the algorithm used to award UK A-level grades " +
-      "downgraded students from historically weaker schools and was withdrawn after public protest [1]. The EU AI Act now classes AI " +
-      "used for admission to education as **high-risk**. Such systems need risk management, data governance, human oversight and " +
-      "transparency [2]." },
-    { p: "This report treats the brief as an engineering design problem with both technical and social constraints. We make four contributions:" },
+    // ================================================================= 1
+    { h1: "Introduction", key: "intro" },
+    { p: "Most of us remember waiting for an admission result, so we did not need convincing that this decision matters. A university that receives thousands of applications has good reasons to want help from AI, since a program does not get tired and treats the last file the same way as the first. The danger is that if the old decisions were unfair, a program trained on them will repeat that unfairness for every applicant, and it will be harder to notice because it comes out as a number." },
+    { p: "Something like this happened in the UK in 2020. Exams were cancelled and A-level grades were set with the help of an algorithm. Many students got lower grades than their teachers had predicted, and after public protests the results were withdrawn [@ofqual]." },
+    { p: "The brief asks us to study four AI approaches, choose one or combine several, and design a system that is accurate, fair, private and accountable. We organised the work around three questions:" },
     { bullets: [
-      "**An analysis and comparison** of four AI approaches against the five criteria in the brief (Sections 3–4), backed by a controlled experiment.",
-      "**A justified hybrid design** that combines the strengths of three approaches (Section 5).",
-      "**Concrete safeguards** for each of the seven responsible-AI principles, and a ranked list of ethical issues (Section 6).",
-      "**A system architecture** (Section 7), **an ethical risk assessment** (Section 8) and **a defence of the accuracy–fairness trade-off** (Section 9).",
+      "What is each approach good at, and what happens when it learns from biased decisions? (Sections {sec:approaches} and {sec:compare})",
+      "Which combination would we trust with admissions and scholarships? (Sections {sec:choice} and {sec:scholar})",
+      "What rules and people are needed around the model so that someone is always responsible? (Sections {sec:ethics} to {sec:tradeoff})",
     ] },
+    { p: "Instead of comparing the approaches only on paper, we built all four of them along with our own design and ran them on the same data. The code and results are kept with this report." },
 
-    // ------------------------------------------------------------------ 2
-    { h1: "Problem and Data" },
-    { p: "Each application contains academic records (matric and HSSC percentages), an entry-test score, extracurricular activities, " +
-      "an essay, references, and socioeconomic details for need-based aid. The system makes two recommendations. The first is whether " +
-      "to admit, with a fixed number of seats (about 35% of applicants). The second is whether to award a scholarship, which goes to " +
-      "only about 8% of applicants. The admissions committee makes the final decision." },
-    { p: "Five properties of the data make the problem hard." },
-    { bullets: [
-      "**Historical bias.** Past decisions, the only labels available, carry earlier committees' preferences.",
-      "**Proxies.** Fields such as private schooling or English score stand in for income even when income itself is removed.",
-      "**Missing and inconsistent records.** These are more common for disadvantaged applicants, so how gaps are handled is itself a fairness question.",
-      "**Class imbalance.** Scholarships are rare.",
-      "**Unequal group sizes.** Rural and low-income applicants are minorities in the data.",
-    ] },
-    { p: "Sensitive data also falls under data-protection law: Pakistan's draft Personal Data Protection Bill [3] and, for international " +
-      "applicants and as a benchmark, the GDPR [4]. The GDPR also restricts decisions based *solely* on automated processing (Art. 22)." },
-    { p: "**Experimental setting.** No public admission dataset includes the sensitive attributes needed to measure fairness. " +
-      "We therefore generated 5,000 *synthetic* applicants with 18 fields, using these assumptions:" },
-    { bullets: [
-      "True ability is distributed identically in every group.",
-      "Measured scores are lower for low-income and rural applicants, who have the same ability but fewer resources.",
-      "Historical decisions add a direct penalty for low income, rural origin and gender.",
-      "About 5–12% of values are missing.",
-    ] },
-    { p: "Because the data is synthetic, we also know who is *truly qualified*: the top 35% by ability. That lets us measure two kinds of " +
-      "accuracy. **Agreement with past decisions** is the usual metric, but it rewards copying bias. **Accuracy against true " +
-      "qualification** measures getting the right answer. Fairness is measured as the **admit-rate gap**: the difference in admit " +
-      "rates between advantaged and disadvantaged groups, in percentage points (pp). The data was split 60/20/20 into training, " +
-      "validation and test sets; all figures below are on the 1,000 test applicants. These results illustrate the trade-offs and are " +
-      "not evidence about any real university." },
+    // ================================================================= 2
+    { h1: "The Problem", key: "problem" },
+    { h2: "The system as an intelligent agent" },
+    { p: "In the terms used in our course [@aima], the system is an agent. It takes in information about applicants and its actions are recommendations. {tab:peas} gives the PEAS description." },
+    { table: { key: "peas", caption: "PEAS description of the recommendation system", cols: [1.5, 6], boldFirst: true,
+      head: ["Part", "In our system"],
+      rows: [
+        ["Performance measure", "Truly qualified applicants are found; admit rates are similar across groups; seats and budget are kept; every decision can be explained"],
+        ["Environment", "Applicants, their records, past decisions, university policy, the admission committee"],
+        ["Actuators", "Recommendation to admit or not, scholarship recommendation, request for missing proof, flag for human review, list of reasons"],
+        ["Sensors", "Online form, board results, entry-test results, uploaded documents, decisions and appeals from the committee"],
+      ] } },
+    { p: "This is a difficult environment for an agent. It is **partially observable** because we never see ability directly, only marks, and many of those are missing. It is also **uncertain**, since two students with the same marks can be quite different. Over several years it becomes **sequential** as well: the decisions made this year are the training data for next year, so a biased system would slowly make itself worse." },
+    { p: "Because of this we need two kinds of behaviour. Fixed policy, such as minimum marks, calls for a **goal-based** part. Choosing between many eligible applicants calls for a **utility-based** part that can say who is stronger." },
+    { h2: "What is wrong with the data" },
+    { p: "The biggest problem is **past bias**. The only labels a university has are its old decisions, and if those were unfair, a model that copies them perfectly is unfair too. Deleting the income column does not solve this, because other fields act as **proxies** for it. A private school or a long list of activities already says a lot about a family's income." },
+    { p: "The records themselves are also messy. Some marks are missing, some were typed on the wrong scale, and some applicants appear twice. Scholarships add another difficulty because only about 8% of applicants receive one, so a model can miss most of the awards and still look accurate." },
+    { p: "The last problem is easy to overlook. A student with fewer resources may score lower than an equally able student who had tutors and a good school. We call this uneven measurement, and a model that only sees the marks has no way of knowing about it." },
 
-    // ------------------------------------------------------------------ 3
-    { h1: "Analysis of the Four AI Approaches" },
-    { h2: "Symbolic learning (rule-based)" },
-    { p: "Symbolic learning represents knowledge as readable IF–THEN rules. These can be written by experts (for example, *IF HSSC ≥ 50% " +
-      "AND entry test ≥ 33 THEN eligible*) or learned from data by decision-tree induction [5]. We learned a depth-4 tree, which gives " +
-      "15 rules. A typical learned rule is: *IF HSSC > 74.5 AND matric ≤ 78.5 AND extracurricular > 3.5 THEN admit.*" },
+    // ================================================================= 3
+    { h1: "How We Tested", key: "method" },
+    { h2: "Generated applicants" },
+    { p: "To check whether a system is fair, we have to know who really deserved a seat, and real records do not contain that. We looked for a public admission dataset anyway. The best-known one is the US law-school study by LSAC [@lsac]. It has race, gender and family income, but it is about graduate law students who started in 1991, which is far from our case." },
+    { p: "So we generated our own data: 5,000 applicants with 18 fields, including matric, HSSC, entry test, essay, references, school type, region and income. None of them is a real person. We decided four things in advance:" },
     { bullets: [
-      "**Strength:** it is fully transparent: a committee member, an auditor or an applicant can follow every decision path.",
-      "**Strength:** it trains in milliseconds, needs little data, and expresses fixed eligibility policy exactly.",
-    
-      "**Limitation:** its hard thresholds are brittle. It had the lowest agreement with past decisions (85.5%).",
-      "**Limitation:** it degraded most when data was missing or noisy: −8.4 pp at 40% extra missing values.",
-      "**Limitation:** it cannot weigh many weak signals together.",
+      "Ability is spread the same way in every group, and the \"truly qualified\" applicants are the top 35% by ability.",
+      "At the same ability, low-income and rural applicants get somewhat lower marks because they had fewer resources.",
+      "The past committee gave an extra penalty to low-income, rural and female applicants.",
+      "In several fields 5% to 20% of the values are missing, and some records have typing mistakes or are duplicated.",
     ] },
-    { p: "Readability cuts both ways. Two of the learned rules split on *income band* and *monthly income*, so the tree had copied " +
-      "the historical bias. But this was visible at a glance, which is exactly why interpretable models are recommended for " +
-      "high-stakes use [6]." },
+    { p: "The first of these is only an assumption, and an important one, so in Section {sec:limits} we test what happens if it is wrong." },
+    { h2: "Measures" },
+    { p: "Each test has 1,000 applicants and 350 seats, and every system has to fill exactly 350. We use these measures:" },
+    { bullets: [
+      "**Agreement with the past** is how often the system repeats the old decision. This is what people usually call accuracy, but here a system can score well simply by copying the bias.",
+      "**Correct decisions** is how often the system is right about who was truly qualified.",
+      "**Gap** is the difference between the admit rates of two groups, in percentage points. We also measure it among truly qualified applicants only, an idea known as equal opportunity [@hardt].",
+      "**Lowest group ratio** is one group's admit rate divided by the other's. We calculate it for income, region and gender and report the worst one. Below 0.80 we treat it as a warning. That number comes from the \"four-fifths rule\" in US employment guidelines [@fourfifths], so it has no legal force in Pakistan, but we needed some line and this one is widely used.",
+    ] },
+    { h2: "Keeping the test honest" },
+    { p: "A single dataset could give a lucky result, so every number here is an average over 20 separately generated datasets. In each one we built the systems on 4,000 applicants and tested on the other 1,000." },
+    { p: "Our design changed along the way and we think the reader should know how. At first we tried to get fairness by adding a penalty to the search. On our early datasets the ratio stayed under 0.80 unless the model almost ignored marks, so we gave that up and used the context seats described in Section {sec:choice}. The first results looked good. Then we deliberately broke one of our own assumptions (Section {sec:limits}) and found that the search could still cheat: it met the fairness target by dropping the marks. Since then the three marks are always included." },
+    { p: "By that point we had looked at the results many times, so those datasets could no longer give a fair test. After the last change we generated 20 new ones, and all results on generated data in this report come from them." },
 
-    { h2: "Neural networks" },
-    { p: "A multilayer perceptron learns non-linear combinations of the inputs through layers of weighted units trained by " +
-      "backpropagation [7]. Our network had two hidden layers (32 and 16 units, 1,345 weights) and used early stopping." },
-    { bullets: [
-      "**Strength:** it captures interactions between fields that rules miss, reaching 89.2% agreement. It was also the most stable " +
-      "under heavy noise (−6.0 pp at 1 standard deviation of added noise).",
-      "**Black box:** a single prediction cannot be traced to reasons without approximate after-the-fact tools such as SHAP [8].",
-      "**Data hunger:** it needs large, clean datasets and careful tuning.",
-      "**Rare classes:** scikit-learn's network has no class weighting, so it handled the rare scholarship class worst (F1 0.60).",
-      "**Bias:** it reproduced the bias almost fully, with a 21.3 pp income gap.",
-      "**Accuracy:** it gave no accuracy advantage over the ensemble on this tabular data.",
-    ] },
+    // ================================================================= 4
+    { h1: "The Four AI Approaches", key: "approaches" },
+    { p: "We first built each approach the way a team without much time might do it, with every field allowed and the past decisions as the target. That shows how each one behaves when nobody adds safeguards." },
+    { h2: "Symbolic learning: rules and logic", key: "symbolic" },
+    { p: "Symbolic AI keeps its knowledge as rules that a person can read. These can be learned from examples or written by experts. We tried both." },
+    { p: "For the learned rules we used a decision tree [@quinlan], which splits applicants with one question after another. We allowed at most four questions per applicant. One of the paths it learned was:" },
+    { eq: "rule1" },
+    { p: "The good thing about a rule like this is that anyone can check it. It also exposes bias, because another branch of the same tree asks directly whether the applicant is from a *rural* area. The weakness is the hard cut-offs. A student with 74.1% in HSSC goes down one branch and a student with 74.3% goes down another, although there is hardly any difference between them. The tree agreed with past decisions {{r_past}}% of the time, which was the lowest of the four." },
+    { p: "Fixed policy should not be learned from data at all, so we wrote those rules ourselves as 12 definite clauses ({tab:rules} in Appendix A). Two of them are:" },
+    { eq: "rule2" },
+    { p: "The 60% limits are NUST's published minimum for matric (SSC) and HSSC [@nust]. The system uses **forward chaining**: it starts with the known facts and keeps firing rules until nothing new comes out. {fig:chain} shows this for a test applicant who gets a recommendation for admission and then for a need-based award." },
+    { p: "**Backward chaining** is useful for explaining a refusal, because it starts from the conclusion and works back. Take another applicant with {{wf_m}}% in matric and {{wf_h}}% in HSSC. To prove *Eligible* we need both *MatricMet* and *HsscMet*. The first one holds but the second cannot be proved, so the applicant can be told exactly what went wrong: the HSSC mark was below 60%." },
+    { p: "We would use rules for admission eligibility but not to rank people, since they are too rough for that. They also suit scholarships with a written condition such as an income limit. Learning scholarship rules from past awards did not go well: only {{sp_r_hit}}% of the awards the tree chose had really been given." },
+    { fig: { key: "chain", file: "diagrams/forward_chaining.png", width: 450, caption: "Forward chaining for one generated applicant. Grey boxes are facts; each rule adds a new conclusion that the next rule can use." } },
 
-    { h2: "Genetic algorithms" },
-    { p: "A genetic algorithm (GA) is an optimiser, not a predictor. It evolves a population of candidate solutions through selection, " +
-      "crossover and mutation [15]. We use it to search for the subset of input fields and the decision cut-off for a logistic-regression model:" },
-    { bullets: [
-      "**Chromosome:** one bit per field plus a real-valued threshold.",
-      "**Fitness:** validation accuracy minus λ × the largest admit-rate gap. Any solution that admits outside the 30–40% seat range scores −1.",
-      "**Operators:** tournament selection (size 3), uniform crossover, bit-flip mutation (rate 1/n) and elitism (2).",
-      "**Search size:** 50 chromosomes over 40 generations.",
-    ] },
-    { bullets: [
-      "**Strength:** a GA can optimise objectives that gradient methods cannot. Our fitness, which combines a fairness gap and a seat limit, has no gradient.",
-      "**Strength:** its output is readable: a list of fields and one threshold.",
-    
-      "**Limitation:** it is the slowest approach (about 10 s here, against under 1 s for the others).",
-      "**Limitation:** it is stochastic, so the seed must be fixed and recorded.",
-      "**Limitation:** it optimises whatever it is told. With accuracy as the only goal (λ = 0), it *selected gender and income band* as inputs and " +
-      "reached 90.0% agreement with a 20.6 pp gap. With a fairness penalty, it dropped proxies such as private schooling and English " +
-      "score, keeping only matric, HSSC, entry test and references.",
-    ] },
+    { h2: "Neural networks", key: "nn" },
+    { p: "A neural network sends the inputs through layers of weighted units and adjusts the weights until its errors get smaller [@goodfellow]. We used two hidden layers with 32 and 16 units." },
+    { p: "Its main advantage is that it can find patterns nobody told it about. When we added random error to the marks, it also lost the least agreement of the four ({{n_noise_past_d}} points). On clean data it agreed with the past {{n_past}}% of the time, a little below the ensemble, so on this kind of data the extra complexity did not help. Its lowest group ratio was {{n_ratio}}." },
+    { p: "The bigger issue for us is explanation. The network has well over a thousand weights, and none of them would mean anything to an applicant. Tools such as SHAP [@shap] can estimate which fields mattered, but if someone asks why they were refused, we would not want to answer with an estimate." },
+    { p: "For that reason we do not use it to decide admissions. It was also weak on scholarships. The version we used has no setting to give rare cases more weight, and at the normal cut-off of 0.5 it found only {{sp_n_half}}% of past awards. Its choices matched past awards less often than any other approach ({{sp_n_hit}}%). A neural network could still help later with reading scanned documents." },
 
-    { h2: "Ensemble methods" },
-    { p: "Ensembles combine diverse models so that their errors partly cancel out [9]. We averaged the probabilities of three models: " +
-      "gradient-boosted trees [10], a random forest of 300 trees [11] and a logistic regression." },
-    { bullets: [
-      "**Strength:** it had the highest accuracy (90.2% agreement).",
-      "**Strength:** it is robust: −5.6 pp with 40% extra missing values.",
-      "**Strength:** with class weighting it was the best on scholarships (F1 0.72).",
-      "**Strength:** tree models also handle missing values and mixed field types well.",
-    
-      "**Limitation:** it is hard to explain: about 500 trees cannot be read directly. It needs global explanations (which fields matter most) and " +
-      "local ones (why this applicant got this score).",
-      "**Limitation:** its accuracy makes it the most faithful copier of past bias. It had the largest income gap among qualified applicants: 38.6 pp.",
-    ] },
+    { h2: "Genetic algorithms", key: "ga" },
+    { p: "A genetic algorithm (GA) does not predict anything by itself. It is a search method [@holland] that keeps a group of possible solutions, favours the better ones, mixes them and makes small random changes. In our course's terms it is a local search that works on many states at once. {tab:ga} shows our setup." },
+    { table: { key: "ga", caption: "The genetic algorithm as a search problem", cols: [1.5, 6], boldFirst: true,
+      head: ["Part", "In our system"],
+      rows: [
+        ["State (chromosome)", "One bit per field: 1 = use it, 0 = leave it out. The final design adds two bits for the share of context seats"],
+        ["Fitness", "How good a logistic regression with those fields is, checked on applicants it was not trained on"],
+        ["Selection", "The best of 3 randomly chosen solutions becomes a parent"],
+        ["Crossover and mutation", "Two parents mix their bits; then each bit may flip with a small probability"],
+        ["Elitism and size", "The best 2 survive unchanged; 50 solutions, 40 generations"],
+      ] } },
+    { p: "What makes a GA attractive is that the goal can be anything we can calculate. \"Fill exactly 350 seats and keep the groups balanced\" is hard to train for with gradients, but a GA can search for it, and the answer is a list of fields that people can read. On the other hand it was the slowest approach we tried ({{g_sec}} seconds, against {{e_sec}} for the ensemble), and it depends partly on chance." },
+    { p: "It also does exactly what it is told. When the goal was only to repeat the past, it picked *income* as an input in {{ga_income}} of 20 datasets and *gender* in {{ga_gender}}. Agreement with the past was {{g_past}}% and the lowest group ratio was {{g_ratio}}." },
+    { p: "Our view is that a GA is useful for designing the system, both for admissions and for scholarships, but it should not judge applicants. On past awards it did about as well as the ensemble ({{sp_g_hit}}% and {{sp_e_hit}}% of choices matched), although that again only shows how well it copies." },
 
-    // ------------------------------------------------------------------ 4
-    { h1: "Comparative Analysis" },
-    { p: "Table 1 compares the four approaches on the brief's five criteria, drawing on the literature and our experiment. " +
-      "Table 2 gives the measured results, with our hybrid (Section 5) added for reference." },
-    { table: {
-      caption: "Comparison of the four approaches on the five criteria in the brief",
-      cols: [1.25, 2, 2, 2, 2],
+    { h2: "Ensemble methods", key: "ens" },
+    { p: "An ensemble combines several models so that their individual mistakes partly cancel out [@dietterich]. Ours takes the average of gradient-boosted trees [@friedman], a random forest of 300 trees [@breiman] and a logistic regression." },
+    { p: "This was the best of the four at repeating past decisions ({{e_past}}%), and it held up well when values were missing ({{e_miss_past_d}} points with 40% extra gaps). Unfortunately it learned the bias just as well. Its lowest group ratio was {{e_ratio}}, and even among truly qualified applicants the low-income group was admitted {{e_eo}} points less often. Nobody can read hundreds of trees either, so scores need extra tools to explain." },
+    { p: "For admission this means the ensemble mostly imitates the old committee, which is the thing we are trying to get away from. It was better suited to scholarships. Once the rare awards were given more weight, it found {{sp_e_half}}% of past awards at the normal cut-off, compared with {{sp_e0_half}}% without the weights." },
+
+    // ================================================================= 5
+    { h1: "Comparison", key: "compare" },
+    { p: "{tab:criteria} puts the four approaches next to each other on the five criteria from the brief, and {tab:results} has the measurements behind it. We added our own hybrid from Section {sec:choice} and two systems that use no AI. One of those is the **merit formula** NUST publishes: 75% entry test, 15% HSSC and 10% matric [@nust]." },
+    { table: { key: "criteria", caption: "The four approaches on the five criteria of the brief", cols: [1.25, 1.9, 1.9, 1.9, 1.9], boldFirst: true, size: 18,
       head: ["Criterion", "Symbolic rules", "Neural network", "Genetic algorithm", "Ensemble"],
-      boldFirst: true, size: 16,
       rows: [
-        ["Accuracy and reliability", "**Medium.** 85.5%; brittle at thresholds", "**High.** 89.2%; sensitive to tuning",
-          "**High** (as an optimiser of the model). 90.0%", "**Highest.** 90.2%; very stable"],
-        ["Interpretability and explainability", "**Very high.** Every path readable; bias visible", "**Low.** Black box; needs approximate post-hoc tools",
-          "**High.** Output is a field list + one threshold", "**Medium.** Needs global + per-applicant explanation tools"],
-        ["Data and compute needs", "**Low / very low.** Small data; milliseconds", "**High / medium.** Large clean data; tuning",
-          "**Medium / high.** Many model fits per run (~10 s)", "**Medium / medium.** About 1 s; scales well"],
-        ["Missing, noisy and imbalanced data", "**Weak.** −8.4 pp at +40% missing; F1 0.63", "**Medium.** Best under noise; no class weights (F1 0.60)",
-          "**Medium.** −4.7 pp missing, −9.6 pp noise; F1 0.70", "**Strong.** −5.6 pp missing; F1 0.72 with weights"],
-        ["Suitability for high-stakes use", "**Good for fixed eligibility policy**; too crude to rank alone", "**Poor** as the decision-maker: hard to explain or contest",
-          "**Good** as a design-time optimiser that can encode fairness", "**Good** if wrapped in explanation, fairness controls and human review"],
+        ["Accuracy and reliability", "**Medium.** {{r_past}}% agreement; jumps at each limit", "**High.** {{n_past}}%; depends on tuning", "**High.** {{g_past}}% for the model it found", "**Highest.** {{e_past}}%"],
+        ["Can it be explained?", "**Very well.** Every path can be read", "**Poorly.** Only estimates of what mattered", "**Well.** Gives a list of fields; the ranker decides the rest", "**Partly.** Needs extra tools"],
+        ["Data and computing", "**Low.** Under 0.1 s to train; works with little data", "**High data need, low time.** {{n_sec}} s", "**Low data need, high time.** {{g_sec}} s of repeated training", "**Medium.** {{e_sec}} s"],
+        ["Missing, noisy and rare data", "**Weak.** {{r_miss_past_d}} points with 40% gaps, {{r_noise_past_d}} with strong noise", "**Mixed.** {{n_miss_past_d}} with gaps, best under noise ({{n_noise_past_d}}); weak on rare awards", "**Good.** {{g_miss_past_d}} with gaps, {{g_noise_past_d}} with noise; good on rare awards with weights", "**Good.** {{e_miss_past_d}} with gaps, {{e_noise_past_d}} with noise; good on rare awards with weights"],
+        ["Fit for a high-stakes decision", "**Good for fixed policy,** too blunt to rank people", "**Poor.** Hard to explain or challenge", "**Good as a design tool,** not as a judge", "**Only with** strong safeguards and explanations"],
       ],
-      note: "Accuracy = agreement with past decisions on the test set. pp = percentage points. F1 = scholarship prediction (8% positive class).",
-    } },
-    { table: {
-      caption: "Measured results on 1,000 synthetic test applicants",
-      cols: [2.0, 1.15, 1.15, 1.0, 1.0, 1.25, 1.05, 1.25],
-      align: ["l", "c", "c", "c", "c", "c", "c", "c"],
-      head: ["Model", "Agreement with past", "Accuracy vs truth", "Income gap", "Rural gap", "Qualified-income gap", "Four-fifths ratio", "Size"],
-      highlight: [4], size: 16,
+      note: "Percentages are agreement with past decisions. Points are the change in that agreement on damaged test data. Averages over 20 datasets." } },
+    { table: { key: "results", caption: "Measured results on 1,000 test applicants (average of 20 new datasets)", cols: [2.5, 1.1, 1.05, 0.9, 0.9, 1.2, 0.95, 1.1], align: "lccccccc", size: 18, highlight: [6],
+      head: ["System", "Agrees with past, %", "Correct, %", "Income gap", "Rural gap", "Income gap, qualified", "Lowest ratio", "Passes 0.80"],
+      rows: "models", suffixLast: " of 20",
+      note: "Gaps are in percentage points. A positive gap means the disadvantaged group is admitted less often." } },
+    { fig: { key: "tradeoff", file: "experiment/results/figures/fig_tradeoff_v2.png", width: 520, caption: "The same systems judged in two ways. Left: agreement with old decisions. Right: correct decisions. The systems that look best on the left are the least fair and are not the best on the right." } },
+    { p: "All four approaches picked up the bias. Their lowest ratios are between {{n_ratio}} and {{r_ratio}}, and the past decisions themselves have {{p_ratio}}. Since four very different models ended up in nearly the same place, we think the cause is the target they were given and not the type of model." },
+    { p: "The results also show how misleading the usual accuracy is. The ensemble agrees with the past more than anything else we tested, yet when we count correct decisions, even the simple merit formula does better ({{f_true}}% against {{e_true}}%). {fig:tradeoff} shows this side by side." },
+    { p: "Still, each approach is useful for something. Rules can state policy, a GA can search through designs, and a trained model can work out how much each mark should count. This is why we decided to combine them." },
+
+    // ================================================================= 6
+    { h1: "Our Choice: a Simple Hybrid", key: "choice" },
+    { h2: "The design" },
+    { p: "Our system uses symbolic rules, a genetic algorithm and one small trained model. An application goes through these steps:" },
+    { numbers: [
+      "**Clean the record.** We merge duplicates, correct marks on the wrong scale and remove impossible values. Any record that was changed or is incomplete gets flagged for a person.",
+      "**Apply the rules.** Applicants below 60% in matric or HSSC are not recommended. A missing mark is never treated as a fail.",
+      "**Block proxies.** Gender, region, income, disability and age are never used in the score. We also block any other field that still tells us something about income or region once the three marks are known ({tab:proxy}).",
+      "**Let the GA choose the design.** Matric, HSSC and the entry test are always in. The GA decides which of the remaining fields to add and what share of seats should be context seats: 0, 5, 10 or 15%.",
+      "**Rank with logistic regression.** We train it with Kamiran–Calders weights [@kamiran], which balance the training data so that group and outcome look unrelated.",
+      "**Fill the seats.** Open seats go to the highest scores. The context seats then go to the best remaining applicants from low-income homes or rural areas.",
+      "**People decide.** The committee sees every case, at one of three levels (Section {sec:arch}).",
+    ] },
+    { table: { key: "proxy", caption: "Proxy check: what each field reveals beyond the marks", cols: [2.6, 1.3, 1.3, 1.6], align: "lccc",
+      head: ["Field", "Low income", "Rural area", "Blocked in"], rows: "proxy",
+      note: "Partial correlation after removing the effect of matric, HSSC and entry test. The limit of 0.10 was set before testing. Average of 20 datasets." } },
+    { p: "Steps 3 and 4 are done once a year, before applications are read. The GA tries to agree with past decisions as much as it can while meeting a fairness target:" },
+    { eq: "fitness" },
+    { p: "The target is 0.85 and not 0.80 because results on new applicants usually come out a little worse than on the data used for design. The small cost per field keeps the model simple. We also throw out any design in which a higher mark would lower the score. Sometimes no design reaches the target. Then the GA returns the best one it found and the ethics board gets the fairness warning." },
+    { h2: "Why context seats", key: "context" },
+    { p: "We had hoped that choosing fair fields would be enough, but without context seats the ratio only reached {{ab_noctx_ratio}}. This comes from the uneven measurement in Section {sec:problem}. If two students are equally able and one of them had fewer resources, the difference is already inside the marks. We also tried a much stronger fairness penalty in the search. The ratio went up to {{l4_ratio}}, but by then the model hardly used marks and correct decisions fell to {{l4_true}}%." },
+    { p: "Context seats handle this openly. A small share of seats is kept for low-income or rural applicants. Similar ideas are already in use: English universities consider an applicant's circumstances when making offers [@boliver], and Pakistani universities reserve seats for certain groups [@pu]. Article 22(4) of the Constitution also allows public bodies to make provision for the advancement of socially or educationally backward classes [@constitution]. {fig:seats} shows what the seats do in our test." },
+    { p: "We put limits on them so that they cannot be misused:" },
+    { bullets: [
+      "The university sets a maximum of 15% and the GA cannot go above it. It chose 10% in {{share10}} datasets and 15% in {{share15}}.",
+      "The same 60% rules and the same score apply to everyone, and nobody's score is changed.",
+      "Income or region has to be proved with documents, and a person reviews each case in full.",
+      "Gender is monitored but never used.",
+    ] },
+    { fig: { key: "seats", file: "experiment/results/figures/fig_seats.png", width: 490, caption: "Effect of context seats with our fields unchanged. The band shows one standard deviation over 20 datasets. More context seats raise the lowest group ratio, and correct decisions rise slightly before levelling off." } },
+    { p: "On average {{cx_seats}} of the 350 seats were context seats, although nearly half of those applicants would have been admitted anyway. In the end {{cx_changed}} of the 350 seats went to a different person. Of the people who came in this way {{cx_in_q}} were truly qualified, compared with {{cx_out_q}} of the people they replaced. The lowest-scoring person admitted was about {{cx_below}} HSSC marks below the normal cut-off." },
+    { h2: "Why logistic regression and not the ensemble", key: "lr" },
+    { p: "Our original plan was to use the ensemble, since it was the strongest model in Section {sec:approaches}. {tab:rankers} is the reason we changed our minds. With the same fields and the same safeguards, plain logistic regression made the most correct decisions, and the group ratios were all close. There are only a few fields left at this stage, so a complex model has little extra to find." },
+    { table: { key: "rankers", caption: "Different rankers inside our design, same fields and same seats", cols: [3, 1.5, 1.5, 1.5], align: "lccc", highlight: [0],
+      head: ["Ranker", "Agrees with past, %", "Correct, %", "Lowest ratio"], rows: "rankers" } },
+    { p: "It is also much easier to explain, and we agree with Rudin [@rudin] that a readable model is the better choice for serious decisions when it performs as well. For our worked dataset, this is the complete model:" },
+    { eq: "score" },
+    { p: "{tab:worked} applies it to an applicant who was truly qualified and just missed a seat. The contributions compare this applicant with a typical one. Added to the typical score, they give exactly the applicant's score." },
+    { table: { key: "worked", caption: "A complete explanation for one refused applicant", cols: [1.6, 1.2, 1.2, 1.5, 1.4, 2.2], align: "lccccc",
+      head: ["Field", "Applicant", "Typical", "Points per mark", "Contribution", "Extra marks that would be enough"], rows: "worked",
+      note: "Typical score {{we_typ}}, applicant's score {{we_score}}, last open seat {{we_cut}}. The last column changes one field at a time." } },
+    { p: "From this the letter can say: *all three of your marks were above those of a typical applicant, but the last open seat needed a slightly higher score; {{we_hssc}} more HSSC marks would have reached it.* This kind of answer is called a counterfactual explanation [@wachter]." },
+    { p: "We picked this applicant on purpose because the case is uncomfortable. They ranked {{we_rank}} for 350 seats, so without context seats they would have been admitted. We come back to this cost in Section {sec:tradeoff}. Since the score is close to the cut-off, a person reads the whole file before a letter goes out." },
+    { h2: "Does every part earn its place?", key: "ablation" },
+    { p: "To find out which parts matter, we removed them one at a time ({tab:ablation})." },
+    { table: { key: "ablation", caption: "What happens when one safeguard is removed", cols: [3.6, 1.8, 1.3, 1.3], align: "lccc", highlight: [0],
+      head: ["Version", "Decisions changed per 1,000", "Correct, %", "Lowest ratio"], rows: "ablation" } },
+    { p: "Context seats clearly matter most, because without them the ratio drops well below 0.80. The eligibility rules did not change a single decision. Applicants under 60% never scored high enough to get a seat anyway. We still keep them, since a published minimum has to be applied exactly." },
+    { p: "The GA helps only a little. If we skip it and use every allowed field with the full 15%, we still get {{ab_noga_true}}% correct decisions and a ratio of {{ab_noga_ratio}}. What we gain from it is a smaller model ({{h_nf}} fields on average) and no more context seats than the target needs. There were only {{designs_lo}} to {{designs_hi}} possible designs, so we could check every one of them. The GA had found the best design in {{ga_best}} of 20 datasets, and simple hill climbing had found it in {{hill_best}}. With more fields the GA would matter more, because each extra field doubles the number of designs." },
+    { p: "The remaining safeguards overlap. Taking away one of them changes little because the others cover for it, but when all of them are removed the old bias comes back ({{ab_none_ratio}})." },
+    { h2: "How it copes with damaged data", key: "robust" },
+    { p: "We also damaged the test data on purpose, by deleting up to 40% of the values or by adding random error ({tab:robust}, {fig:robust}). Our design made the most correct decisions at every level we tried. It does lose more correct decisions than the neural network when the random error is strong, because it depends on only a few fields. This is one reason why suspicious marks always go to a person." },
+    { table: { key: "robust", caption: "Results on damaged data, in % (change from clean data in brackets)", cols: [2.1, 1.6, 1.6, 1.6, 1.6], align: "lcccc", highlight: [4],
+      head: ["System", "Agrees with past, 40% missing", "Agrees with past, strong noise", "Correct, 40% missing", "Correct, strong noise"], rows: "robust",
+      note: "Strong noise = random error as large as one standard deviation of each field." } },
+    { fig: { key: "robust", file: "experiment/results/figures/fig_robust_v2.png", width: 500, caption: "Correct decisions as the test data gets worse. Left: more values missing. Right: larger random errors." } },
+
+    // ================================================================= 7
+    { h1: "Scholarships", key: "scholar" },
+    { p: "A scholarship decision mixes two questions, who has earned one and who needs one. Past awards did not keep them apart, and they only went to people the old committee had admitted in the first place. If we trained a model on those awards we would bring back both problems." },
+    { p: "For this reason our system does not learn from past awards. The budget is split into two funds with written rules, and the admission score only orders those who qualify. The need rule is:" },
+    { eq: "need" },
+    { bullets: [
+      "**Need fund, half of the awards:** admitted applicants whose proved family income is at most Rs 60,000 a month, in order of score.",
+      "**Merit fund, the other half:** admitted applicants with at least 80% in HSSC, in order of score. Need awards that are not used move here, so the whole budget is spent.",
+    ] },
+    { p: "If the income field is empty, rule R12 asks the applicant for proof and does not reject them. The income limit, the 80% mark and the equal split are only our examples, and a university would choose its own. Only the scholarship service can read a family's income, and the admission score never sees it." },
+    { table: { key: "scholar", caption: "Who receives the awards ({{so_n}} per 1,000 applicants)", cols: [3, 1.5, 1.7, 1.3, 1.4], align: "lcccc", highlight: [2],
+      head: ["System", "Truly qualified, %", "Low-income, %", "Rural ratio", "Gender ratio"], rows: "scholar" } },
+    { p: "With these rules {{so_ours_low}}% of the awards go to low-income students ({tab:scholar}). In the past it was {{so_past_low}}%, and a model that copies past awards brings it down further to {{so_copy_low}}%. The awards still go almost entirely to truly qualified applicants ({{so_ours_q}}%)." },
+    { p: "Asking for missing proof also made a difference. About {{so_noincome}} of {{so_needy}} needy admitted applicants had left the income field empty, and {{so_lost}} of them would have lost a need award if we had treated an empty field as a no. As with admission, a person signs every award." },
+
+    // ================================================================= 8
+    { h1: "Ethical and Social Analysis", key: "ethics" },
+    { h2: "The issues in order of priority" },
+    { p: "We ordered the issues by how serious and how likely the harm is, and whether it can be undone." },
+    { numbers: [
+      "**Unfair treatment because of past bias.** We saw it in every approach we tested, and it hurts people who already have fewer chances.",
+      "**People trusting the score too much.** Reviewers who are tired or busy tend to accept what the computer says [@parasuraman], and then the human check exists only on paper.",
+      "**Leaks or misuse of private data.** Income and disability records can embarrass or harm a family, and a leak cannot be taken back.",
+      "**Refusals without a reason.** Someone who does not know why they were refused cannot improve or appeal.",
+      "**Shutting out unusual applicants,** for example people with missing papers, a different exam board or a disability.",
+      "**Change over time.** Applicants and exams change every year, so a model that is never updated slowly becomes wrong.",
+    ] },
+    { h2: "Safeguards for each principle" },
+    { p: "For every principle in the brief, {tab:principles} lists what the software does and what the university has to do. We wanted both each time, because software can be switched off and policies can be ignored." },
+    { table: { key: "principles", caption: "The seven principles of responsible AI and our safeguards", cols: [1.25, 3.3, 3.1], boldFirst: true, size: 18, split: true,
+      head: ["Principle", "In the software", "In the organisation"],
       rows: [
-        ["Symbolic rules (tree, depth 4)", "85.5%", "85.5%", "17.0", "14.1", "28.5", "0.52", "15 rules"],
-        ["Neural network (32–16)", "89.2%", "85.4%", "21.3", "21.6", "33.5", "0.45", "1,345 weights"],
-        ["Genetic algorithm (λ = 0)", "90.0%", "85.8%", "20.6", "15.7", "31.3", "0.50", "16 weights"],
-        ["Ensemble (all fields)", "90.2%", "86.4%", "21.8", "20.3", "38.6", "0.45", "~500 trees"],
-        ["**Our hybrid (Section 5)**", "**88.0%**", "**90.2%**", "**6.6**", "**8.9**", "**14.1**", "**0.72**", "4 fields + gate"],
-      ],
-      note: "Gaps are in percentage points (advantaged minus disadvantaged group). Qualified-income gap = difference in admit rates among truly qualified applicants only (equal opportunity [16]). Four-fifths ratio = lowest group admit rate ÷ highest, worst of income, region and gender; below 0.80 signals adverse impact [17].",
-    } },
-    { fig: { file: "experiment/results/figures/fig_tradeoff.png", width: 500,
-      caption: "Trade-off between fairness and accuracy. Left: agreement with past (biased) decisions. Right: accuracy against true qualification. " +
-        "Moving from the most accurate ensemble to our hybrid costs 2.2 pp of agreement with the past and gains 3.8 pp of real accuracy." } },
-    { p: "**What the comparison shows.** No single approach wins on every criterion:" },
-    { bullets: [
-      "The two most accurate approaches (ensemble and neural network) are the least transparent, and they copy the most bias.",
-      "Rules are transparent but too crude and too fragile to rank thousands of applicants on their own.",
-      "The GA is not a rival predictor. It is a tool for *choosing* a model under constraints that matter here: fairness and the seat limit.",
-    ] },
-    { p: "Above all, Table 2 shows that **accuracy measured against past decisions is the wrong target**. It rewards whichever model " +
-      "reproduces history most faithfully." },
+        ["Fairness", "Sensitive fields and proxies kept out of the score; training weights; context seats of at most 15%; admit rates checked by income, region, gender and disability, with a warning below 0.80", "Ethics board sets the limits, reviews warnings and can stop a model; outside audit every year"],
+        ["Privacy", "Only needed fields are collected; encryption; sensitive fields in a separate vault that gives each service only what it needs; every access logged", "Privacy impact check before launch; named data-protection officer; records deleted after a fixed period; staff access by role"],
+        ["Transparency", "Public model card [@modelcard] with fields, weights, results and known limits; AI notice on the form", "Rules, formula and share of context seats published before applications open"],
+        ["Explainability", "Exact points for each field; what would have changed the result; which rule was not met", "Letters in plain English and Urdu; staff trained to explain them"],
+        ["Accountability", "A log of data, model version, score, reviewer, changes and reasons that cannot be edited", "A named committee member signs each decision; the admission director answers for the system"],
+        ["Human oversight", "Doubtful cases, context seats and a random sample cannot skip full review; every other refusal gets a quick check", "Reviewers may overrule the system with a written reason; how often they do so is monitored; appeals go to a different person"],
+        ["Inclusiveness", "Missing values are never a failure; a flag leads to a person; form works with screen readers and on a phone", "Help centres and paper forms; fee waivers; marks from other boards converted by staff"],
+      ] } },
+    { h2: "What the law says", key: "law" },
+    { p: "When we wrote this, Pakistan had no general data-protection law in force and the Personal Data Protection Bill was still a draft [@pdpb]. We used the European GDPR [@gdpr] as a guide. Article 22 limits decisions made only by a machine, which is one of the reasons a person always decides in our system. The GDPR also gives extra protection to health data, and that covers disability. Income, gender and region are not on that list. They can still be used to discriminate, so we protect them as well." },
+    { p: "The EU AI Act counts admission to education as a high-risk use [@aiact]. The duties for such systems include risk management, good data and human oversight, and they were postponed to December 2027 [@omnibus]. A Pakistani university would not have to follow them, but they describe good practice." },
 
-    // ------------------------------------------------------------------ 5
-    { h1: "Justification of the Selected Approach" },
-    { p: "From the stakes of the problem we derived five requirements:" },
-    { bullets: [
-      "**R1.** Every recommendation can be explained to the applicant and the reviewer.",
-      "**R2.** Fixed eligibility policy is applied exactly and publicly.",
-      "**R3.** Accuracy is competitive and holds up when data is missing.",
-      "**R4.** Group fairness can be measured and controlled.",
-      "**R5.** A human makes and owns every final decision.",
+    // ================================================================= 9
+    { h1: "System Architecture", key: "arch" },
+    { p: "{fig:arch} on the next pages shows the whole system. The numbers match Part C of the brief." },
+    { numbers: [
+      "**Collection and cleaning.** In our test this step caught {{cl_board}}% of board marks on the wrong scale, {{cl_imp}}% of impossible values and {{cl_test}}% of entry tests on the wrong scale. It removed every duplicate and wrongly flagged {{cl_false}}% of correct records.",
+      "**Decision support.** This is the design from Section {sec:choice}. The proxy check and the GA run once a year and never look at a single applicant. Scholarships are handled by a separate service.",
+      "**Fairness monitor.** It gets group membership from the vault and the results from the model. If a ratio falls below 0.80 it raises a warning, and a new model cannot go live until the ethics board has looked into it.",
+      "**Explanations.** The reviewer and the applicant both see the points for each field, what would have changed the result, and any rule that was not met.",
+      "**Privacy.** Sensitive fields stay in the vault. The monitor gets group labels, the need fund gets income, and the context seats only get a yes or no.",
+      "**People.** {fig:journey} follows one application from start to finish.",
     ] },
-    { p: "We therefore select a **hybrid of symbolic rules, a genetic algorithm and an ensemble** (Fig. 2). It works in three stages:" },
-    { bullets: [
-      "**Rules gate (R2).** Hand-written, published minimums (HSSC ≥ 50%, entry test ≥ 33) apply the university's policy exactly. A " +
-      "missing value never fails the gate; the case goes to a human instead.",
-      "**GA field selection (R4, R1).** The GA searches only non-sensitive fields, with fitness = accuracy − λ × gap (λ = 1) under the " +
-      "seat limit. It chose four fields: matric, HSSC, entry test and reference score. That makes the model smaller and easier to explain.",
-      "**Reweighed ensemble (R3).** The ensemble is trained with Kamiran–Calders reweighing [12], so that each combination of income, " +
-      "region and outcome carries balanced weight. A fairness-aware threshold then turns scores into *Admit*, *Review* or " +
-      "*Not recommended*, each with its top reasons and a counterfactual (\"2 more entry-test points would change this\") [13].",
-    ] },
-    { p: "The ensemble is the strongest ranker, and the rules and the GA make up for its weaknesses. Explanation tools [8], [13] and " +
-      "human review (R1, R5) cover the rest." },
-    { p: "**Why not a neural network?** On tabular data of this size it was no more accurate than the ensemble, was the least " +
-      "explainable, and needs more data. For a decision that applicants must be able to challenge, an opaque model needs a clear " +
-      "accuracy benefit, and it had none [6]. We would reconsider only for unstructured inputs such as essay text, and only with " +
-      "separate bias testing." },
-    { p: "**Why not rules alone?** They had the lowest accuracy, and they degraded fastest with missing data. We keep them where " +
-      "rigidity is a virtue: public eligibility policy." },
-    { p: "**Cost.** The hybrid scores 2.2 pp lower than the ensemble on agreement with past decisions. Section 9 explains why that is the right price." },
+    { p: "Reading every file in full would take too long, so there are three levels of human review ({tab:review}). A case gets a full review if a mark is missing, the record looks wrong, the score is close to the cut-off or a context seat is involved. We also send a random 10% of the remaining cases to full review." },
+    { table: { key: "review", caption: "Human review for 1,000 applicants", cols: [1.5, 3.6, 1.2, 1.3], align: "llcc", boldFirst: true,
+      head: ["Level", "Which cases", "Share, %", "Minutes each"],
+      rows: [["Full review", "Flagged cases ({{rv_flagged}}%) and the random sample ({{rv_sample}}%)", "{{rv_full_review}}", "15"],
+             ["Quick check", "Every other applicant who would be refused", "{{rv_rejection_check}}", "3"],
+             ["Sign-off", "Clear admissions", "{{rv_signoff}}", "1"]],
+      note: "The minutes are our own estimate. Together this is about {{rv_hours}} hours per 1,000 applicants." } },
+    { p: "So a person looks at every case before anyone is refused. The extra reviews do not fall mainly on one group either: {{rv_flagged_disadv}}% of low-income or rural applicants are flagged, against {{rv_flagged_others}}% of the others." },
 
-    // ------------------------------------------------------------------ 6
-    { h1: "Ethical and Social Analysis" },
-    { p: "We ranked the ethical issues by how severe and how likely the harm is:" },
-    { bullets: [
-      "**(1) Discrimination through historical bias and proxies.** This is the highest priority. It harms life chances, falls on " +
-      "already-disadvantaged groups, and was present in every baseline.",
-      "**(2) Automation bias.** The risk that reviewers rubber-stamp the score, so that no human is really accountable.",
-      "**(3) Privacy of financial and sensitive data.**",
-      "**(4) Opacity towards applicants.**",
-      "**(5) Exclusion of applicants with missing or non-standard records**, such as other exam boards or gap years.",
-      "**(6) Model drift and applicants gaming the system** over time.",
-    ] },
-    { p: "Table 3 maps each principle in the brief to concrete safeguards." },
-    { table: {
-      caption: "Responsible-AI principles with technical and organisational safeguards",
-      cols: [1.25, 3.2, 3.0], boldFirst: true, size: 16, split: true,
+    { fig: { key: "arch", file: "diagrams/architecture.png", width: 830, landscape: true, caption: "System architecture. Dashed green arrows show the only ways sensitive data can leave the vault. None of them leads to the score." } },
+    { fig: { key: "journey", file: "diagrams/applicant_journey.png", width: 930, landscape: true, caption: "One application from start to finish. Green labels show which principle each step serves." } },
+
+    // ================================================================= 10
+    { h1: "Ethical Risk Assessment", key: "risk" },
+    { p: "{tab:risk} lists the main risks, who is responsible for each one, and how much risk we think is left after the safeguards. The levels are our own judgement. The ethics board should keep an eye on the ones that are still medium." },
+    { table: { key: "risk", caption: "Risk register (H = high, M = medium, L = low)", split: true, cols: [2.35, 0.85, 0.8, 3.4, 0.85, 1.35], align: "lcclcl", size: 18,
+      head: ["Risk", "Likely", "Harm", "Main safeguards", "Left over", "Owner"],
       rows: [
-        ["Fairness", "Sensitive fields removed from model inputs. GA drops proxy fields. Reweighing. Fairness-aware threshold. Gap dashboard for income, region, gender and disability. Any group ratio below 0.80 (four-fifths rule [17]) raises an alert and blocks automatic release of a model update.",
-          "Ethics board sets and reviews fairness targets. Yearly independent audit with a published summary."],
-        ["Privacy", "Collect only needed fields. Encryption at rest and in transit. Sensitive fields kept in a separate vault, readable only by the fairness monitor. Role-based access with an access log. Pseudonymised training data.",
-          "Data-protection impact assessment before launch [3], [4]. Retention limit, then deletion. A named data-protection officer."],
-        ["Transparency", "Notice on the application form explaining what the AI does and does not decide. Model card listing data, fields, metrics and known limits [14].",
-          "Public admissions-policy page. Applicants can ask what data was used about them."],
-        ["Explainability", "Top reasons for every score. Counterfactual (\"what would change it\"). Global field-importance report. Readable gate rules.",
-          "Reviewers trained to read the reasons. Each decision letter states the main reasons."],
-        ["Accountability", "Audit log of each recommendation, model version, reviewer and any override with its reason.",
-          "A named committee member signs each decision. The admissions director owns the system; the ethics board approves model changes."],
-        ["Human oversight", "Full review for every case with missing key data or a score within 0.05 of the cut-off (16.4% of test applicants), plus a 10% random sample of the rest.",
-          "The committee can override any recommendation. The override rate is monitored to detect rubber-stamping. Appeals go to a different reviewer."],
-        ["Inclusiveness", "Missing values are filled in and flagged, never treated as a fail. Grades from different exam boards are converted to one scale. Need-based scholarship ranking.",
-          "Forms in Urdu and English. Assisted application centres and fee waivers. Accessible formats and adjustments for applicants with disabilities."],
-      ],
-      head: ["Principle", "Technical safeguards", "Organisational safeguards"],
-    } },
+        ["System copies past bias against low-income or rural applicants", "H", "H", "No sensitive fields or proxies in the score; weights; context seats; 0.80 warning", "M", "Ethics board"],
+        ["Reviewers accept every score without thinking", "H", "H", "Reasons shown with the score; test cases with a planted mistake; overrule rate monitored", "M", "Admission director"],
+        ["Income or disability data leaks", "M", "H", "Vault, encryption, access log, early deletion", "L", "Data-protection officer"],
+        ["Applicant gets no useful reason", "M", "H", "Exact points, unmet rule, free appeal within 14 days", "L", "Admission committee"],
+        ["Missing or unusual records count against someone", "H", "M", "Never a failure; full review; help centres", "L", "Admission committee"],
+        ["False claims to get a context seat or need award", "M", "M", "Documents checked before the offer; seat withdrawn if false", "L", "Admission office"],
+        ["Context seats seen as unfair or shameful", "M", "M", "15% limit, published reasons, status never shown to teachers or classmates", "M", "Ethics board"],
+        ["Model becomes outdated or applicants learn to game it", "M", "M", "Yearly redesign and test; new inputs compared with last year's", "M", "Technical team"],
+      ] } },
 
-    // ------------------------------------------------------------------ 7
-    { h1: "Proposed System Architecture" },
-    { fig: { file: "diagrams/architecture.png", width: 600,
-      caption: "Conceptual architecture. Numbered badges match Part C items 1–6. The dashed line shows that sensitive fields reach only the fairness monitor, never the model." } },
-    { p: "Fig. 2 shows how the selected approach and the safeguards fit together:" },
+    // ================================================================= 11
+    { h1: "When Accuracy and Ethics Conflict", key: "tradeoff" },
+    { p: "On the usual measure our system looks worse. It agrees with past decisions {{h_past}}% of the time and the ensemble {{e_past}}%, so we lose {{d_he_past}} points. We accept this, because some of the decisions the ensemble gets \"right\" are exactly the unfair ones." },
+    { p: "Correct decisions went up from {{e_true}}% to {{h_true}}%, and our system was ahead in {{n_beats_ens}} of 20 datasets. The income gap fell from {{e_inc}} to {{h_inc}} points, and from {{e_eo}} to {{h_eo}} among the truly qualified." },
+    { p: "Some people do pay for this. {tab:moves} compares our decisions with the ensemble's. For every 1,000 applicants, {{mv_total}} people gain a seat and the same number lose one. Most of those who gain are qualified applicants from low-income or rural homes, and most of those who lose were not truly qualified. But {{mv_out_oth_q}} qualified applicants from other groups lose their seat too, and we do not want to hide that. It is why the share of context seats is capped, why close cases are read by a person and why anyone can appeal." },
+    { table: { key: "moves", caption: "Seats gained and lost compared with the ensemble, per 1,000 applicants", cols: [2, 2.4, 1.8, 1.8], align: "llcc",
+      head: ["Change", "Group", "Truly qualified", "Not truly qualified"], rows: "moves" } },
+    { p: "One could ask whether AI is needed at all. NUST's merit formula with the same context seats is even slightly fairer than our system ({{c_ratio}} against {{h_ratio}}). Ours makes more correct decisions ({{h_true}}% against {{c_true}}%, and better in {{n_beats_formula}} of 20 datasets) because it learns how much each mark should count. That is about {{more_true}} more correct decisions per 1,000 applicants. If a university cannot run the safeguards in this report, we would tell it to use the formula with context seats." },
+    { p: "There are also things we would not give up for any gain in accuracy:", keepNext: true },
     { bullets: [
-      "**(1) Data collection and preprocessing.** Applicant data is validated, de-duplicated and converted to common scales. Gaps are " +
-      "filled with a \"was missing\" flag, and training data is reweighed.",
-      "**(2) AI decision support.** The rules gate, the GA-selected fields and the ensemble produce a recommendation with a confidence " +
-      "score. Scholarships are ranked separately on merit and financial need.",
-      "**(3) Fairness and bias monitoring.** Every score is logged. Using sensitive fields from the vault, the monitor tracks group " +
-      "gaps and the four-fifths ratio. It raises an alert when any group falls below 0.80 and blocks a model update that fails the check until the ethics board reviews it.",
-      "**(4) Explainability and transparency.** This module attaches reasons and counterfactuals for both the reviewer and the decision letter.",
-      "**(5) Privacy.** Privacy controls cover the whole pipeline.",
-      "**(6) Human review and final decision.** The committee reviews all flagged cases plus a random sample, may override with a logged " +
-      "reason, and signs the final decision. Appeals are re-checked by a different reviewer, and their outcomes feed back into monitoring.",
+      "No sensitive field ever changes an applicant's score.",
+      "Nobody is refused by a machine alone.",
+      "Nobody is refused without a reason they can check and challenge.",
+      "No model with an unanswered fairness warning is used.",
     ] },
-    { p: "In short, the AI *recommends*, the safeguards check it, and people *decide*. This keeps the system out of the " +
-      "\"solely automated\" category of GDPR Art. 22 [4]." },
 
-    // ------------------------------------------------------------------ 8
-    { h1: "Ethical Risk Assessment" },
-    { table: {
-      caption: "Ethical risk assessment (L = likelihood, I = impact; H = high, M = medium, L = low)",
-      cols: [2.3, 0.45, 0.45, 3.6, 1.35],
-      align: ["l", "c", "c", "l", "l"], size: 16,
-      head: ["Risk", "L", "I", "Mitigation", "Owner"],
-      rows: [
-        ["Model copies historical bias against low-income or rural applicants", "H", "H", "Sensitive fields excluded; GA fairness penalty; reweighing; four-fifths (0.80) alert blocks release", "Ethics board"],
-        ["Proxy fields reintroduce bias (school type, English score)", "H", "M", "GA proxy screening; field-level gap checks before each release", "Data science team"],
-        ["Reviewers rubber-stamp scores (automation bias)", "M", "H", "Reasons shown, not just scores; random-sample reviews; override-rate monitoring; training", "Admissions director"],
-        ["Leak or misuse of financial or sensitive data", "M", "H", "Encryption; separate vault; least-privilege access; access logs; retention limit", "Data-protection officer"],
-        ["Applicants with missing or non-standard records are disadvantaged", "M", "M", "Missing values never fail the gate; flagged for human review; grade conversion", "Admissions committee"],
-        ["Hard eligibility cut-offs widen gaps (seen in our study: 11 → 14 pp)", "M", "M", "Near-threshold cases sent to humans; cut-offs reviewed yearly against fairness data", "Academic council"],
-        ["Unexplained rejections; no way to contest them", "M", "H", "Reasons and counterfactual in every letter; appeal within 14 days to a different reviewer", "Admissions committee"],
-        ["Drift or gaming changes model behaviour over time", "M", "M", "Re-test after every update; yearly retraining with approval; monitoring of input distributions", "Data science team"],
-      ],
-    } },
+    // ================================================================= 12
+    { h1: "A Check on Real Student Records", key: "real" },
+    { p: "Generated data only shows what we put into it, so we wanted to try the systems on real people as well. We used records of 4,424 students at a Portuguese institute, published by UCI [@uci]. This is not admission data. It does tell us who graduated later, and that is close to what an admission committee wants to know." },
+    { p: "We kept the 3,630 students whose result is known and let each system pick 35% of them. Income is not recorded, so we used parents without secondary education in its place. All 20 splits come from the same students, which makes this check less independent than the main test." },
+    { table: { key: "real", caption: "Picking future graduates from real records (average of 20 random splits)", cols: [2.7, 1.5, 1.4, 1.5, 1.6], align: "lcccc", highlight: [6],
+      head: ["System", "Picked students who graduated, %", "Men to women", "Over 23 to younger", "Parents' schooling"], rows: "real",
+      note: "The last three columns are ratios of selection rates; 1.00 means equal. Parents' schooling compares students whose parents did not finish secondary school with the rest." } },
+    { p: "These results are less flattering for us ({tab:real}). About 80% of the students picked by the four approaches had graduated, which sounds good until we look at who they picked. They left out nearly all men and nearly everyone over 23, because those groups graduated less often. Our system treats the groups almost equally, but only {{re_h}}% of its picks graduated. A random pick gives {{re_x}}%, and the admission grade alone gives {{re_f}}%, so we are only slightly better than the grade." },
+    { p: "This happens because of the proxy check. In this dataset nearly every other field gives away a student's age, so only two school grades are left. A university that wants better predictions would have to collect better information, for example with a well-designed entry test. We do not think it should get them by using age or gender without telling anyone." },
 
-    // ------------------------------------------------------------------ 9
-    { h1: "Defending Ethical Choices Against Accuracy" },
-    { fig: { file: "experiment/results/figures/fig_fairness_ladder.png", width: 420,
-      caption: "Adding safeguards one at a time to the most accurate ensemble. The largest admit-rate gap falls from 21.8 to 8.9 pp, while agreement with past decisions falls only from 90.2% to 88.0%." } },
-    { p: "Our design gives up some measured accuracy. We defend this on four grounds, then state one open problem." },
-    { p: "**1. The lost \"accuracy\" is mostly accuracy at repeating bias.** Agreement with past decisions fell 2.2 pp (about 22 of " +
-      "1,000 applicants). Accuracy against true qualification *rose* from 86.4% to 90.2%. The qualified-applicant income gap fell from " +
-      "38.6 to 14.1 pp. The decisions that changed mostly went to qualified low-income and rural applicants whom the biased model rejected." },
-    { p: "**2. Some choices are not up for trade.** Using gender, income or region to rank applicants is direct discrimination. These " +
-      "are special-category data under data-protection law [4]. The EU AI Act also requires high-risk systems to examine and reduce " +
-      "bias [2]. A more accurate model that breaks these rules is not acceptable." },
-    { p: "**3. We stopped before fairness became harmful.** In our sweep, every λ from 0.25 up cut the largest gap from " +
-      "14.1 pp (λ = 0) to 7.7–10.9 pp, but not steadily (λ = 0.5 was worse than 0.25), so differences beyond that are mostly " +
-      "single-run noise. We keep λ = 1, whose four fields are the simplest to explain. Forcing a zero gap would require group-specific thresholds, which is a different kind of unequal treatment. The " +
-      "remaining gap partly reflects real differences in measured preparation. Those are better addressed with human review, need-based " +
-      "scholarships and outreach than by bending the model. The ethics board records λ and the 0.80 limit and reviews them every year." },
-    { p: "**4. We report our own trade-offs.** The hard eligibility gate *raised* the qualified-income gap from 11.0 to 14.1 pp. " +
-      "We keep the gate because the minimums are public university policy. In response, near-threshold cases go to humans, and the " +
-      "risk register asks for the cut-offs to be reviewed. Our hybrid is also slightly less robust to missing data than the full " +
-      "ensemble (−7.1 vs −5.6 pp), because it uses fewer fields. This is why missing key data always triggers human review." },
-    { p: "**5. Our hybrid does not yet pass our own monitor.** Its lowest ratio is 0.72 for rural applicants (income 0.79, gender 0.88), " +
-      "up from 0.45 but below 0.80; no λ in our sweep passes (best 0.76). So our own alert fires and the model cannot go live without " +
-      "ethics-board review. A pilot would send every rural and low-income case near the cut-off to a human." },
+    // ================================================================= 13
+    { h1: "Limits and Conclusion", key: "limits" },
+    { h2: "What we cannot claim" },
+    { p: "Our main data is generated, so the percentages describe our assumptions and not a real university. Before a system like this affects anyone, it needs a trial on real records alongside the normal process." },
+    { p: "We also assumed that ability is equal in every group. {tab:sens} shows what happens if it is not. Our system still makes the most correct decisions, but the lowest ratio falls below 0.80 because the groups now really differ, and the monitor would report this. An earlier version of our search was allowed to drop marks. It kept the ratio high, but at a difference of 0.4 only {{u4_free}}% of its decisions were correct. This is the fault we mentioned in Section {sec:method}." },
+    { p: "Even with our own assumptions, passing on average does not mean passing every time. The average ratio is {{h_ratio}}, but it ranged from {{h_ratio_lo}} to {{h_ratio_hi}} and only {{h_pass}} of 20 datasets reached 0.80. That is why the monitor has to check every year." },
+    { p: "Some groups are also too small to judge. About 3% of applicants have a disability, which is roughly 30 people per test. Their ratio was {{h_rd}}, but we would not rely on that, and staff should look at these cases one by one. Finally, we only tested software. We do not know how real reviewers would behave or whether applicants would understand the letters." },
+    { table: { key: "sens", caption: "What if low-income or rural applicants really had lower average ability?", cols: [2.6, 1.3, 1.3, 1.3, 1.3], align: "lcccc",
+      head: ["Ability difference (standard deviations)", "Ensemble, correct %", "Merit formula, correct %", "Our hybrid, correct %", "Our hybrid, lowest ratio"], rows: "sens" } },
+    { h2: "Conclusion" },
+    { p: "When we asked the four approaches to copy old decisions, they copied the old bias as well, and the one with the best usual accuracy was among the least fair. Switching to a different model did not fix this. What helped was changing the goal, the inputs and the way seats are filled." },
+    { p: "In our design, rules state the policy, a genetic algorithm searches for the setup, a small readable model ranks the applicants and people make the decision. On new generated data it made the most correct decisions of all the systems we tested, and its lowest group ratio was above 0.80 on average. On real data it was fair but only a little more useful than a grade. Our recommendation is to try it under supervision first, with the merit formula as a comparison, before any university relies on it." },
 
-    // ------------------------------------------------------------------ 10
-    { h1: "Limitations and Conclusion" },
-    { p: "**Limitations of the study:**" },
-    { bullets: [
-      "The data is synthetic and assumes equal ability across groups.",
-      "Real systems never observe \"true qualification\". They would use outcomes such as first-year GPA, which carry their own biases.",
-      "Results come from a single random seed and a modest sample, and the small gender gap was within noise.",
-    ] },
-    { p: "**Conclusion.** Each of the four approaches brings something, but none is enough alone. Accuracy-only models in all four " +
-      "approaches learned the historical bias. The selected hybrid has three parts:" },
-    { bullets: [
-      "transparent rules for fixed policy;",
-      "a fairness-constrained genetic algorithm for choosing fields and thresholds;",
-      "a reweighed, explained ensemble for ranking.",
-    ] },
-    { p: "It sits inside a privacy-protecting, monitored and human-led process. It stays within 2.2 pp of the ensemble's accuracy, greatly reduces " +
-      "group gaps (though not yet to the four-fifths line), and leaves every consequential decision with an accountable person." },
-
-    // ------------------------------------------------------------------ refs
+    // ================================================================= refs
     { h1: "References", unnumbered: true },
-    { refs: [
-      "Ofqual, *Awarding GCSE, AS, A level, Advanced Extension Awards and Extended Project Qualifications in Summer 2020: Interim Report*. Coventry, UK, Aug. 2020.",
-      "European Parliament and Council, \"Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act),\" *Official Journal of the EU*, Jul. 2024, Art. 10, 13, 14 and Annex III(3).",
-      "Ministry of Information Technology and Telecommunication, Government of Pakistan, *Personal Data Protection Bill* (draft), Islamabad, 2023.",
-      "European Parliament and Council, \"Regulation (EU) 2016/679 (General Data Protection Regulation),\" *Official Journal of the EU*, 2016, Art. 5, 9, 22 and 35.",
-      "J. R. Quinlan, \"Induction of decision trees,\" *Machine Learning*, vol. 1, no. 1, pp. 81–106, 1986.",
-      "C. Rudin, \"Stop explaining black box machine learning models for high stakes decisions and use interpretable models instead,\" *Nature Machine Intelligence*, vol. 1, no. 5, pp. 206–215, 2019.",
-      "I. Goodfellow, Y. Bengio and A. Courville, *Deep Learning*. Cambridge, MA, USA: MIT Press, 2016.",
-      "S. M. Lundberg and S.-I. Lee, \"A unified approach to interpreting model predictions,\" in *Advances in Neural Information Processing Systems 30*, 2017, pp. 4765–4774.",
-      "T. G. Dietterich, \"Ensemble methods in machine learning,\" in *Multiple Classifier Systems*, LNCS 1857. Berlin: Springer, 2000, pp. 1–15.",
-      "J. H. Friedman, \"Greedy function approximation: A gradient boosting machine,\" *Annals of Statistics*, vol. 29, no. 5, pp. 1189–1232, 2001.",
-      "L. Breiman, \"Random forests,\" *Machine Learning*, vol. 45, no. 1, pp. 5–32, 2001.",
-      "F. Kamiran and T. Calders, \"Data preprocessing techniques for classification without discrimination,\" *Knowledge and Information Systems*, vol. 33, no. 1, pp. 1–33, 2012.",
-      "S. Wachter, B. Mittelstadt and C. Russell, \"Counterfactual explanations without opening the black box: Automated decisions and the GDPR,\" *Harvard Journal of Law & Technology*, vol. 31, no. 2, pp. 841–887, 2018.",
-      "M. Mitchell *et al.*, \"Model cards for model reporting,\" in *Proc. Conf. on Fairness, Accountability, and Transparency*, 2019, pp. 220–229.",
-      "J. H. Holland, *Adaptation in Natural and Artificial Systems*. Ann Arbor, MI, USA: University of Michigan Press, 1975.",
-      "M. Hardt, E. Price and N. Srebro, \"Equality of opportunity in supervised learning,\" in *Advances in Neural Information Processing Systems 29*, 2016, pp. 3315–3323.",
-      "U.S. Equal Employment Opportunity Commission *et al.*, \"Uniform guidelines on employee selection procedures,\" 29 C.F.R. § 1607.4(D), 1978.",
-    ] },
+    { refs: true },
+    { h1: "Appendix A: The Full Rule Base", unnumbered: true, key: "app" },
+    { p: "Each rule means: if all the facts on the left are true, the conclusion on the right is true. *RankWithin...* facts come from the score; the others come from the cleaned record or from checked documents." },
+    { table: { key: "rules", caption: "The 12 definite clauses used by the system", cols: [0.6, 4.4, 2.6], size: 18, split: true,
+      head: ["Rule", "If all of these are true", "Then"],
+      rows: [
+        ["R1", "MatricMet (at least 60%), HsscMet (at least 60%)", "Eligible"],
+        ["R2", "Eligible, RankWithinSeats", "RecommendAdmission"],
+        ["R3", "Eligible, ContextProved, RankWithinContextSeats", "RecommendAdmission"],
+        ["R4", "RecommendAdmission, IncomeVerified, IncomeBelowLimit (at most Rs 60,000)", "NeedEligible"],
+        ["R5", "RecommendAdmission, HsscStrong (at least 80%)", "MeritEligible"],
+        ["R6", "NeedEligible, RankWithinNeedAwards", "RecommendNeedAward"],
+        ["R7", "MeritEligible, RankWithinMeritAwards", "RecommendMeritAward"],
+        ["R8", "MarkMissing", "FullHumanReview"],
+        ["R9", "RecordInconsistent", "FullHumanReview"],
+        ["R10", "NearCutOff", "FullHumanReview"],
+        ["R11", "RankWithinContextSeats", "FullHumanReview"],
+        ["R12", "RecommendAdmission, IncomeMissing", "AskForIncomeProof"],
+      ] } },
   ],
+
+  equations: {
+    rule1: "IF entry test ≤ 60.4 AND HSSC > 74.2 AND English ≤ 70.5 AND activities > 3.5 THEN admit",
+    rule2: "MatricMet ∧ HsscMet ⇒ Eligible          Eligible ∧ RankWithinSeats ⇒ RecommendAdmission",
+    fitness: "fitness = agreement − 5 × max(0, 0.85 − lowest ratio) − 0.003 × number of fields",
+    score: "score = {{score_eq}}",
+    need: "RecommendAdmission ∧ IncomeVerified ∧ IncomeBelowLimit ⇒ NeedEligible",
+  },
+
+  refs: {
+    ofqual: "Ofqual, *Awarding GCSE, AS, A Level, Advanced Extension Awards and Extended Project Qualifications in Summer 2020: Interim Report*. Coventry, UK, Aug. 2020.",
+    aima: "S. Russell and P. Norvig, *Artificial Intelligence: A Modern Approach*, 4th ed. Pearson, 2020.",
+    lsac: "L. F. Wightman, *LSAC National Longitudinal Bar Passage Study*. Newtown, PA, USA: Law School Admission Council, 1998.",
+    hardt: "M. Hardt, E. Price and N. Srebro, \"Equality of opportunity in supervised learning,\" in *Advances in Neural Information Processing Systems 29*, 2016, pp. 3315–3323.",
+    fourfifths: "U.S. Equal Employment Opportunity Commission *et al.*, \"Uniform guidelines on employee selection procedures,\" 29 C.F.R. § 1607.4(D), 1978.",
+    quinlan: "J. R. Quinlan, \"Induction of decision trees,\" *Machine Learning*, vol. 1, no. 1, pp. 81–106, 1986.",
+    nust: "National University of Sciences and Technology, \"Eligibility criteria for UG programmes\" and undergraduate admission criteria. [Online]. Available: https://nust.edu.pk/admissions/undergraduates/eligibility-criteria-for-ug-programmes/. Accessed: Dec. 2026.",
+    goodfellow: "I. Goodfellow, Y. Bengio and A. Courville, *Deep Learning*. Cambridge, MA, USA: MIT Press, 2016.",
+    shap: "S. M. Lundberg and S.-I. Lee, \"A unified approach to interpreting model predictions,\" in *Advances in Neural Information Processing Systems 30*, 2017, pp. 4765–4774.",
+    holland: "J. H. Holland, *Adaptation in Natural and Artificial Systems*. Ann Arbor, MI, USA: University of Michigan Press, 1975.",
+    dietterich: "T. G. Dietterich, \"Ensemble methods in machine learning,\" in *Multiple Classifier Systems*, LNCS 1857. Berlin: Springer, 2000, pp. 1–15.",
+    friedman: "J. H. Friedman, \"Greedy function approximation: A gradient boosting machine,\" *Annals of Statistics*, vol. 29, no. 5, pp. 1189–1232, 2001.",
+    breiman: "L. Breiman, \"Random forests,\" *Machine Learning*, vol. 45, no. 1, pp. 5–32, 2001.",
+    kamiran: "F. Kamiran and T. Calders, \"Data preprocessing techniques for classification without discrimination,\" *Knowledge and Information Systems*, vol. 33, no. 1, pp. 1–33, 2012.",
+    boliver: "V. Boliver, S. Gorard and N. Siddiqui, \"Using contextual data to widen access to higher education,\" *Perspectives: Policy and Practice in Higher Education*, vol. 25, no. 1, pp. 7–13, 2021.",
+    pu: "University of the Punjab, \"Reserved seats,\" admission regulations. [Online]. Available: https://pu.edu.pk/regulations/contents/reserved-seats.html. Accessed: Dec. 2026.",
+    constitution: "*The Constitution of the Islamic Republic of Pakistan*, 1973 (as amended), Article 22(4).",
+    rudin: "C. Rudin, \"Stop explaining black box machine learning models for high stakes decisions and use interpretable models instead,\" *Nature Machine Intelligence*, vol. 1, no. 5, pp. 206–215, 2019.",
+    wachter: "S. Wachter, B. Mittelstadt and C. Russell, \"Counterfactual explanations without opening the black box: Automated decisions and the GDPR,\" *Harvard Journal of Law & Technology*, vol. 31, no. 2, pp. 841–887, 2018.",
+    parasuraman: "R. Parasuraman and D. H. Manzey, \"Complacency and bias in human use of automation: An attentional integration,\" *Human Factors*, vol. 52, no. 3, pp. 381–410, 2010.",
+    modelcard: "M. Mitchell *et al.*, \"Model cards for model reporting,\" in *Proc. Conf. on Fairness, Accountability, and Transparency*, 2019, pp. 220–229.",
+    pdpb: "Ministry of Information Technology and Telecommunication, Government of Pakistan, *Personal Data Protection Bill* (draft), Islamabad, 2023.",
+    gdpr: "European Parliament and Council, \"Regulation (EU) 2016/679 (General Data Protection Regulation),\" *Official Journal of the EU*, 2016, Articles 9 and 22.",
+    aiact: "European Parliament and Council, \"Regulation (EU) 2024/1689 (Artificial Intelligence Act),\" *Official Journal of the EU*, 2024, Articles 9, 10, 14 and Annex III(3).",
+    omnibus: "European Parliament and Council, \"Regulation (EU) 2026/1744,\" *Official Journal of the EU*, Jul. 2026.",
+    uci: "V. Realinho, M. Vieira Martins, J. Machado and L. Baptista, \"Predict students' dropout and academic success,\" UCI Machine Learning Repository, 2021, doi: 10.24432/C5MC89 (licence CC BY 4.0).",
+  },
 };

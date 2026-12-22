@@ -34,7 +34,9 @@ def _z(x):
     return (x - np.nanmean(x)) / np.nanstd(x)
 
 
-def make_applicants(n=5000, seed=42):
+def make_applicants(n=5000, seed=42, ability_gap=0.0):
+    """ability_gap > 0 breaks assumption 1 on purpose: low-income or rural applicants get that much
+    lower average ability (in standard deviations). Used only by sensitivity.py."""
     rng = np.random.default_rng(seed)
 
     female = (rng.random(n) < 0.45).astype(int)
@@ -54,6 +56,7 @@ def make_applicants(n=5000, seed=42):
     monthly_income_k = np.round(np.exp(rng.normal(log_median, 0.35)))
 
     ability = rng.normal(0, 1, n)  # true potential, same distribution for everyone
+    ability = ability - ability_gap * ((low == 1) | (rural == 1))
     disadv = 0.7 * low + 0.5 * rural - 0.3 * high  # resource gap that depresses measured scores
 
     matric_pct = np.clip(75 + 8 * ability - 3.0 * disadv + rng.normal(0, 4, n), 35, 99)
@@ -92,6 +95,10 @@ def make_applicants(n=5000, seed=42):
     k = int(SCHOLARSHIP_RATE * n)
     df["scholarship"] = 0
     df.loc[np.argsort(-sch)[:k], "scholarship"] = 1
+
+    # Kept only for checking results; no model ever sees these two columns.
+    df["true_income_k"] = monthly_income_k
+    df.insert(0, "applicant_id", np.arange(n))
 
     # Missing values: random gaps, and income is left blank more often by low-income applicants.
     for col, rate in [("hssc_pct", 0.08), ("entry_test", 0.05), ("extracurricular", 0.12),

@@ -1,62 +1,51 @@
-# CS-370 AI — Complex Engineering Problem (CEP)
+# CS-370 AI: Complex Engineering Problem (CEP)
 
-**AI-Based University Admission and Scholarship Recommendation System**
+**A Responsible Design for University Admission and Scholarship Recommendation**
 
-Military College of Signals, BESE-30AB.
+Military College of Signals (NUST), class SE-30 (B).
+Syed M Ali Jawwad (510557), Ameer Usman (509042), Muhammad Aashir Aslam (506616).
 
-## Team
-- Syed Muhammad Ali Jawwad (510557)
-- Muhammad Aashir Aslam (506616)
-- Ameer Usman (509042)
+## What is here
 
-## Deliverables
-- Project report (6–8 pages, Word)
-- Comparative analysis table of four AI approaches
-- System architecture diagram
-- Ethical risk assessment
-- Presentation (10–15 minutes)
+| Folder | Contents |
+|---|---|
+| `experiment/` | Code for the study, its tests and all results |
+| `diagrams/` | Architecture, one applicant's journey, forward chaining (PNG and SVG) |
+| `report/` | The report, the text it is built from, and the slides |
 
-## Phase 1: experiment (synthetic data)
+## The design in short
 
-A small supporting study on 5,000 **made-up** applicants (no real people). It compares four approaches:
-- symbolic rules (decision tree);
-- a neural network;
-- a genetic algorithm;
-- an ensemble.
+1. Clean the record and flag anything missing or changed.
+2. Rules (forward chaining) check the 60% minimums.
+3. Fields that reveal income or region are blocked.
+4. A genetic algorithm picks extra fields and the share of context seats (at most 15%). The three marks are always used.
+5. A small logistic regression ranks the applicants.
+6. People make every decision. Scholarships run as a separate service.
 
-It then shows what each fairness safeguard costs in accuracy and gains in fairness.
+## Run it again
 
 ```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
-.\.venv\Scripts\python experiment\run_experiment.py
-```
-
-It takes about 2 minutes. The results go to `experiment/results/`: start with `summary.md`. The charts are in `experiment/results/figures/`.
-
-## Phase 3: diagrams
-
-```powershell
+.\.venv\Scripts\python experiment\check_parts.py      # quick tests
+.\.venv\Scripts\python experiment\run_experiment.py   # main study, about 3 minutes
+.\.venv\Scripts\python experiment\sensitivity.py      # what if ability is not equal, about 1 minute
+.\.venv\Scripts\python experiment\real_study.py       # real student records, about 1 minute
+.\.venv\Scripts\python experiment\draw_charts.py
 .\.venv\Scripts\python diagrams\draw_diagrams.py
 ```
 
-This writes two diagrams to `diagrams/`, each as a 300-dpi PNG and an SVG:
-- `architecture`: the system architecture, with Part C items 1–6 numbered;
-- `applicant_journey`: one applicant's path through the system, from application to appeal, showing where humans decide.
-
-## Phase 2: report
+Then build the report:
 
 ```powershell
-cd report; npm install; cd ..
+.\.venv\Scripts\python report\collect_numbers.py              # collects every number from the results
 node report\build_report.js
+powershell -ExecutionPolicy Bypass -File report\finish.ps1   # contents page and PDF, needs Word
 ```
 
-The report text lives in `report/content.js`, and `report/build_report.js` turns it into `report/CS370_CEP_Report.docx`, an 8-page single-column Word document. A PDF copy is next to it.
+The text is in `report/content.js`. Names such as `{{h_true}}` are filled from the results, so the report cannot disagree with the experiment.
 
-## Phase 4: presentation
+## Data
 
-```powershell
-node report\build_deck.js
-```
-
-This writes `report/CS370_CEP_Slides.pptx`: 17 main slides and 3 backup slides, with speaker notes on every slide that say who presents it. Every slide uses PowerPoint's Morph transition. Objects named with a `!!` prefix are matched across slides: the four approach cards, the "largest gap" meter, and the architecture zoom. Morph needs PowerPoint 2019 or Microsoft 365; older versions fall back to a fade.
+The main study uses generated applicants, so no real person is in it. The design was settled on datasets 1-19, 42 and 101-120;
+the reported results come from datasets 201-220, which were generated afterwards. The second study uses UCI dataset 697 (CC BY 4.0), see `experiment/real_data/README.md`.

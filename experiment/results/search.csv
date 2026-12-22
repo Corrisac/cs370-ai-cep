@@ -1,0 +1,21 @@
+seed,n_candidates,candidates,fields,share,dev_ratio,designs,ga_is_best,hill_is_best
+201,3,essay_score reference_score sports,matric_pct hssc_pct entry_test,0.15,0.9096487823809062,31,True,True
+202,4,essay_score reference_score sports volunteer_hours,matric_pct hssc_pct entry_test volunteer_hours,0.1,0.8520968370214601,63,True,False
+203,3,essay_score reference_score sports,matric_pct hssc_pct entry_test reference_score,0.15,0.8644129078911688,31,True,True
+204,3,essay_score reference_score sports,matric_pct hssc_pct entry_test,0.15,0.8634710324069579,31,True,True
+205,3,essay_score reference_score sports,matric_pct hssc_pct entry_test,0.15,0.878548656444512,31,True,True
+206,3,essay_score reference_score sports,matric_pct hssc_pct entry_test essay_score,0.15,0.8340149774964051,31,True,True
+207,3,essay_score reference_score sports,matric_pct hssc_pct entry_test,0.1,0.8604956507467586,31,True,True
+208,3,essay_score reference_score sports,matric_pct hssc_pct entry_test,0.15,0.8815920756849027,31,True,True
+209,2,essay_score sports,matric_pct hssc_pct entry_test,0.1,0.8739842141515577,15,True,True
+210,3,essay_score reference_score sports,matric_pct hssc_pct entry_test reference_score,0.1,0.8769906979938495,31,True,True
+211,4,essay_score reference_score sports volunteer_hours,matric_pct hssc_pct entry_test reference_score,0.15,0.8701599954209558,63,True,True
+212,3,essay_score reference_score sports,matric_pct hssc_pct entry_test reference_score,0.15,0.8749482089720895,31,True,True
+213,3,essay_score reference_score sports,matric_pct hssc_pct entry_test essay_score,0.15,0.8466345792616361,31,True,True
+214,2,essay_score sports,matric_pct hssc_pct entry_test,0.15,0.8847680097680098,15,True,True
+215,3,essay_score reference_score sports,matric_pct hssc_pct entry_test,0.1,0.878802148658296,31,True,True
+216,3,essay_score reference_score sports,matric_pct hssc_pct entry_test reference_score,0.15,0.9154190461490971,31,True,True
+217,3,essay_score reference_score sports,matric_pct hssc_pct entry_test,0.1,0.8730115792400232,31,True,True
+218,4,essay_score reference_score sports volunteer_hours,matric_pct hssc_pct entry_test reference_score,0.15,0.8962696395778071,63,True,True
+219,3,essay_score reference_score sports,matric_pct hssc_pct entry_test reference_score,0.15,0.9106256206554121,31,True,True
+220,2,essay_score sports,matric_pct hssc_pct entry_test,0.15,0.8653411604711725,15,True,True

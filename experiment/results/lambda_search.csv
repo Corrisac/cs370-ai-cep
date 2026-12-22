@@ -1,0 +1,121 @@
+seed,lam,dev_agree,dev_gap,dev_ratio,n_fields,fields,n_candidates,ga_is_best,hill_is_best
+42,0.0,0.882,0.11628179214434553,0.7014416959714666,4,matric_pct hssc_pct entry_test reference_score,6,True,True
+42,0.25,0.882,0.11628179214434553,0.7014416959714666,4,matric_pct hssc_pct entry_test reference_score,6,True,True
+42,0.5,0.881,0.10959252318110413,0.7169663282067672,5,matric_pct hssc_pct entry_test reference_score sports,6,True,True
+42,1.0,0.881,0.10959252318110413,0.7169663282067672,5,matric_pct hssc_pct entry_test reference_score sports,6,True,False
+42,2.0,0.8635,0.09732886341516167,0.745906267645398,2,hssc_pct entry_test,6,True,True
+42,4.0,0.827,0.08729495997029962,0.7700565461201081,1,entry_test,6,True,True
+1,0.0,0.87,0.14083074791871725,0.6475153191571102,3,matric_pct hssc_pct entry_test,5,True,True
+1,0.25,0.87,0.14083074791871725,0.6475153191571102,3,matric_pct hssc_pct entry_test,5,True,True
+1,0.5,0.87,0.14083074791871725,0.6475153191571102,3,matric_pct hssc_pct entry_test,5,True,True
+1,1.0,0.852,0.12219219038957602,0.6890634448673497,2,matric_pct hssc_pct,5,True,True
+1,2.0,0.6915,0.025815872928403483,0.9298777090022542,1,essay_score,5,True,True
+1,4.0,0.6915,0.025815872928403483,0.9298777090022542,1,essay_score,5,True,True
+2,0.0,0.8765,0.13012440866361014,0.6705360716814978,4,matric_pct hssc_pct entry_test reference_score,6,True,True
+2,0.25,0.8765,0.13012440866361014,0.6705360716814978,4,matric_pct hssc_pct entry_test reference_score,6,True,True
+2,0.5,0.8765,0.13012440866361014,0.6705360716814978,4,matric_pct hssc_pct entry_test reference_score,6,True,True
+2,1.0,0.864,0.114646569060462,0.7057404727448142,4,matric_pct hssc_pct entry_test sports,6,True,False
+2,2.0,0.8315,0.09474648957070003,0.7524487927184704,1,hssc_pct,6,True,True
+2,4.0,0.6865,0.04278517090298822,0.8827103901319129,1,essay_score,6,True,True
+3,0.0,0.8755,0.11671026170453447,0.7015486108482664,4,matric_pct hssc_pct entry_test reference_score,5,True,True
+3,0.25,0.8755,0.11671026170453447,0.7015486108482664,4,matric_pct hssc_pct entry_test reference_score,5,True,True
+3,0.5,0.8755,0.11671026170453447,0.7015486108482664,4,matric_pct hssc_pct entry_test reference_score,5,True,True
+3,1.0,0.8605,0.10136086138641809,0.7371712864250178,3,matric_pct hssc_pct entry_test,5,True,True
+3,2.0,0.8605,0.10136086138641809,0.7371712864250178,3,matric_pct hssc_pct entry_test,5,True,True
+3,4.0,0.825,0.09149338975334337,0.7606030679814134,1,matric_pct,5,True,False
+4,0.0,0.861,0.1453833962792418,0.6382287440749621,3,hssc_pct entry_test essay_score,5,True,True
+4,0.25,0.8595,0.13557859623043567,0.6596646555113064,3,matric_pct hssc_pct entry_test,5,True,True
+4,0.5,0.8595,0.13557859623043567,0.6596646555113064,3,matric_pct hssc_pct entry_test,5,True,True
+4,1.0,0.8525,0.12904206286456493,0.674165625367492,2,matric_pct hssc_pct,5,True,True
+4,2.0,0.815,0.10725361831166247,0.7237602002843768,1,matric_pct,5,True,True
+4,4.0,0.689,0.052927850538501686,0.8552041571908947,2,essay_score sports,5,True,True
+5,0.0,0.878,0.12534405678597266,0.6816872392059641,5,matric_pct hssc_pct entry_test reference_score sports,6,True,True
+5,0.25,0.878,0.12534405678597266,0.6816872392059641,5,matric_pct hssc_pct entry_test reference_score sports,6,True,True
+5,0.5,0.878,0.12534405678597266,0.6816872392059641,5,matric_pct hssc_pct entry_test reference_score sports,6,True,True
+5,1.0,0.8625,0.10774418922497603,0.7220434840905723,3,matric_pct hssc_pct entry_test,6,True,False
+5,2.0,0.824,0.08794433821885489,0.7690019047591531,2,entry_test essay_score,6,True,False
+5,4.0,0.689,0.030744768645615983,0.91477248904735,1,essay_score,6,True,True
+6,0.0,0.864,0.12107340921864312,0.6925024248969849,4,hssc_pct entry_test reference_score sports,6,True,True
+6,0.25,0.864,0.12107340921864312,0.6925024248969849,4,hssc_pct entry_test reference_score sports,6,True,True
+6,0.5,0.861,0.1102390996688764,0.7172079320743181,4,matric_pct hssc_pct entry_test reference_score,6,True,True
+6,1.0,0.852,0.10048822107408639,0.7398709170777197,3,matric_pct hssc_pct entry_test,6,True,True
+6,2.0,0.852,0.10048822107408639,0.7398709170777197,3,matric_pct hssc_pct entry_test,6,True,True
+6,4.0,0.6965,0.046316673325252744,0.8737042685741507,2,essay_score sports,6,True,False
+7,0.0,0.867,0.11642145908936524,0.7009854280614557,3,matric_pct hssc_pct entry_test,5,True,True
+7,0.25,0.867,0.11642145908936524,0.7009854280614557,3,matric_pct hssc_pct entry_test,5,True,True
+7,0.5,0.867,0.11642145908936524,0.7009854280614557,3,matric_pct hssc_pct entry_test,5,True,True
+7,1.0,0.867,0.11642145908936524,0.7009854280614557,3,matric_pct hssc_pct entry_test,5,True,False
+7,2.0,0.823,0.07731636246625784,0.7944440483828807,2,entry_test essay_score,5,True,True
+7,4.0,0.689,0.027260096142876555,0.9238662527942259,1,essay_score,5,True,True
+8,0.0,0.866,0.12170755476839967,0.6891268271613358,3,matric_pct hssc_pct entry_test,6,True,True
+8,0.25,0.866,0.12170755476839967,0.6891268271613358,3,matric_pct hssc_pct entry_test,6,True,True
+8,0.5,0.866,0.12170755476839967,0.6891268271613358,3,matric_pct hssc_pct entry_test,6,True,True
+8,1.0,0.866,0.12170755476839967,0.6891268271613358,3,matric_pct hssc_pct entry_test,6,True,True
+8,2.0,0.694,0.017312343945068698,0.9512309044949994,2,essay_score sports,6,True,False
+8,4.0,0.694,0.017312343945068698,0.9512309044949994,2,essay_score sports,6,True,False
+9,0.0,0.8725,0.14185708430515798,0.6457696644821782,4,matric_pct hssc_pct entry_test reference_score,6,True,True
+9,0.25,0.8725,0.14185708430515798,0.6457696644821782,4,matric_pct hssc_pct entry_test reference_score,6,True,True
+9,0.5,0.8725,0.14185708430515798,0.6457696644821782,4,matric_pct hssc_pct entry_test reference_score,6,True,True
+9,1.0,0.8505,0.1145873641388454,0.7067610353666289,3,hssc_pct entry_test essay_score,6,True,True
+9,2.0,0.825,0.10040710965236288,0.739689012500866,2,entry_test essay_score,6,True,True
+9,4.0,0.699,0.05459397977295777,0.8522177669381175,1,essay_score,6,True,True
+10,0.0,0.868,0.12726260224355807,0.6776760484720832,4,matric_pct hssc_pct entry_test reference_score,6,True,True
+10,0.25,0.868,0.12726260224355807,0.6776760484720832,4,matric_pct hssc_pct entry_test reference_score,6,True,True
+10,0.5,0.8605,0.10973180899433782,0.7176612541168528,4,matric_pct hssc_pct entry_test essay_score,6,True,True
+10,1.0,0.8605,0.10973180899433782,0.7176612541168528,4,matric_pct hssc_pct entry_test essay_score,6,True,True
+10,2.0,0.8605,0.10973180899433782,0.7176612541168528,4,matric_pct hssc_pct entry_test essay_score,6,True,False
+10,4.0,0.6975,0.04508700888783823,0.876771687733767,2,essay_score sports,6,True,True
+11,0.0,0.878,0.12197802197802193,0.6893801595074858,4,matric_pct hssc_pct entry_test reference_score,6,True,False
+11,0.25,0.878,0.12197802197802193,0.6893801595074858,4,matric_pct hssc_pct entry_test reference_score,6,True,True
+11,0.5,0.878,0.12197802197802193,0.6893801595074858,4,matric_pct hssc_pct entry_test reference_score,6,True,True
+11,1.0,0.8675,0.10329670329670332,0.732498577120091,4,matric_pct entry_test essay_score reference_score,6,True,True
+11,2.0,0.8675,0.10329670329670332,0.732498577120091,4,matric_pct entry_test essay_score reference_score,6,True,True
+11,4.0,0.6925,0.03284847138944402,0.9088504891262487,2,essay_score sports,6,True,True
+12,0.0,0.8765,0.1567515593659614,0.6112855696849727,3,matric_pct hssc_pct entry_test,5,True,True
+12,0.25,0.8765,0.1567515593659614,0.6112855696849727,3,matric_pct hssc_pct entry_test,5,True,True
+12,0.5,0.8765,0.1567515593659614,0.6112855696849727,3,matric_pct hssc_pct entry_test,5,True,True
+12,1.0,0.863,0.13891988535348093,0.6502503172368512,4,hssc_pct entry_test essay_score sports,5,True,False
+12,2.0,0.6925,0.044842795629703336,0.8766162371721031,1,essay_score,5,True,True
+12,4.0,0.6925,0.044842795629703336,0.8766162371721031,1,essay_score,5,True,False
+13,0.0,0.863,0.09631023095786401,0.7490331193294577,4,matric_pct hssc_pct entry_test sports,5,True,True
+13,0.25,0.863,0.09081933979721041,0.7621485435552897,5,matric_pct hssc_pct entry_test essay_score sports,5,True,True
+13,0.5,0.863,0.09081933979721041,0.7621485435552897,5,matric_pct hssc_pct entry_test essay_score sports,5,True,True
+13,1.0,0.863,0.09081933979721041,0.7621485435552897,5,matric_pct hssc_pct entry_test essay_score sports,5,True,True
+13,2.0,0.863,0.09081933979721041,0.7621485435552897,5,matric_pct hssc_pct entry_test essay_score sports,5,True,True
+13,4.0,0.6945,0.019437754708713728,0.945523962531566,1,essay_score,5,True,True
+14,0.0,0.868,0.0755720234497978,0.7973593288439493,5,matric_pct hssc_pct entry_test essay_score sports,6,True,True
+14,0.25,0.867,0.0749825337421402,0.8003383772493676,4,matric_pct hssc_pct entry_test volunteer_hours,6,True,True
+14,0.5,0.8665,0.07053253173963925,0.8114363553086318,5,matric_pct hssc_pct entry_test essay_score volunteer_hours,6,True,True
+14,1.0,0.8665,0.07053253173963925,0.8114363553086318,5,matric_pct hssc_pct entry_test essay_score volunteer_hours,6,True,True
+14,2.0,0.8665,0.07053253173963925,0.8114363553086318,5,matric_pct hssc_pct entry_test essay_score volunteer_hours,6,True,True
+14,4.0,0.6975,0.019986967078272022,0.9438672477015465,1,essay_score,6,True,False
+15,0.0,0.8715,0.12468437395398446,0.6839281830703429,4,matric_pct hssc_pct entry_test reference_score,7,True,False
+15,0.25,0.8715,0.12468437395398446,0.6839281830703429,4,matric_pct hssc_pct entry_test reference_score,7,True,True
+15,0.5,0.871,0.12141610727104907,0.6913007470272635,5,matric_pct hssc_pct entry_test reference_score volunteer_hours,7,True,True
+15,1.0,0.8565,0.10289592940108194,0.7339183654784082,4,matric_pct hssc_pct entry_test volunteer_hours,7,True,False
+15,2.0,0.6915,0.016831573417117163,0.9527209187748444,1,essay_score,7,True,True
+15,4.0,0.6915,0.016831573417117163,0.9527209187748444,1,essay_score,7,True,True
+16,0.0,0.8715,0.1348928260047048,0.6591570371601961,4,matric_pct hssc_pct entry_test volunteer_hours,6,True,True
+16,0.25,0.8715,0.1348928260047048,0.6591570371601961,4,matric_pct hssc_pct entry_test volunteer_hours,6,True,True
+16,0.5,0.8715,0.1348928260047048,0.6591570371601961,4,matric_pct hssc_pct entry_test volunteer_hours,6,True,True
+16,1.0,0.849,0.11035671875291891,0.7151632737656595,3,matric_pct hssc_pct essay_score,6,True,True
+16,2.0,0.6885,0.030056731383437785,0.9165546837747626,1,essay_score,6,True,False
+16,4.0,0.6885,0.030056731383437785,0.9165546837747626,1,essay_score,6,True,True
+17,0.0,0.869,0.13086795001688617,0.6684846540476954,3,matric_pct hssc_pct entry_test,5,True,True
+17,0.25,0.869,0.13086795001688617,0.6684846540476954,3,matric_pct hssc_pct entry_test,5,True,True
+17,0.5,0.869,0.13086795001688617,0.6684846540476954,3,matric_pct hssc_pct entry_test,5,True,True
+17,1.0,0.852,0.10420554933432874,0.7297842306916716,3,matric_pct hssc_pct essay_score,5,True,True
+17,2.0,0.852,0.10420554933432874,0.7297842306916716,3,matric_pct hssc_pct essay_score,5,True,True
+17,4.0,0.6895,0.034216747542615444,0.9054007567939455,1,essay_score,5,True,True
+18,0.0,0.8675,0.11657527740598422,0.7012117523377414,3,matric_pct hssc_pct entry_test,5,True,True
+18,0.25,0.8675,0.11657527740598422,0.7012117523377414,3,matric_pct hssc_pct entry_test,5,True,True
+18,0.5,0.8675,0.11657527740598422,0.7012117523377414,3,matric_pct hssc_pct entry_test,5,True,True
+18,1.0,0.8675,0.11657527740598422,0.7012117523377414,3,matric_pct hssc_pct entry_test,5,True,True
+18,2.0,0.837,0.09664787955880738,0.7478500097480667,2,entry_test essay_score,5,True,True
+18,4.0,0.686,0.04240107430815948,0.8837075137698805,1,essay_score,5,True,True
+19,0.0,0.868,0.1438319356572239,0.6382572746064556,3,matric_pct hssc_pct entry_test,5,True,True
+19,0.25,0.868,0.1438319356572239,0.6382572746064556,3,matric_pct hssc_pct entry_test,5,True,False
+19,0.5,0.868,0.1438319356572239,0.6382572746064556,3,matric_pct hssc_pct entry_test,5,True,False
+19,1.0,0.8625,0.1366823824346602,0.6497901899653257,4,matric_pct hssc_pct essay_score sports,5,True,False
+19,2.0,0.6965,0.04786871327995523,0.8691555906668436,1,essay_score,5,True,True
+19,4.0,0.6965,0.04786871327995523,0.8691555906668436,1,essay_score,5,True,True

@@ -1,0 +1,365 @@
+{
+ "checks": {
+  "seats": true,
+  "marks_always_used": true,
+  "no_sensitive": true,
+  "marks_never_hurt": true,
+  "context_share_within_cap": true,
+  "context_seats_only_for_context": true,
+  "ga_found_best": true,
+  "awards_within_budget": true,
+  "awards_only_admitted": true
+ },
+ "refused_near_cutoff": {
+  "values": {
+   "matric_pct": 77.9,
+   "hssc_pct": 71.9,
+   "entry_test": 66.6
+  },
+  "typical": {
+   "matric_pct": 73.5,
+   "hssc_pct": 70.3,
+   "entry_test": 56.1
+  },
+  "score": 0.06244059800137691,
+  "typical_score": -1.848895883784156,
+  "cut_off": 0.40728292738337357,
+  "contributions": {
+   "matric_pct": 0.3880482575871757,
+   "hssc_pct": 0.31122868694320394,
+   "entry_test": 1.2120595372551533
+  },
+  "adds_up": true,
+  "extra_marks_needed": {
+   "matric_pct": 3.910096797535348,
+   "hssc_pct": 1.7728048543027977,
+   "entry_test": 2.9873486798435467
+  },
+  "rank": 331,
+  "facts": [
+   "HsscMet",
+   "IncomeVerified",
+   "MatricMet"
+  ],
+  "trace": [
+   [
+    "R1",
+    [
+     "MatricMet",
+     "HsscMet"
+    ],
+    "Eligible"
+   ]
+  ],
+  "proved": false,
+  "missing_facts": [
+   "RankWithinSeats"
+  ]
+ },
+ "context_seat": {
+  "values": {
+   "matric_pct": 70.4,
+   "hssc_pct": 71.9,
+   "entry_test": 64.9
+  },
+  "score": -0.7952435064068166,
+  "facts": [
+   "ContextProved",
+   "HsscMet",
+   "IncomeBelowLimit",
+   "IncomeVerified",
+   "MatricMet",
+   "RankWithinContextSeats"
+  ],
+  "trace": [
+   [
+    "R1",
+    [
+     "MatricMet",
+     "HsscMet"
+    ],
+    "Eligible"
+   ],
+   [
+    "R3",
+    [
+     "Eligible",
+     "ContextProved",
+     "RankWithinContextSeats"
+    ],
+    "RecommendAdmission"
+   ],
+   [
+    "R4",
+    [
+     "RecommendAdmission",
+     "IncomeVerified",
+     "IncomeBelowLimit"
+    ],
+    "NeedEligible"
+   ],
+   [
+    "R11",
+    [
+     "RankWithinContextSeats"
+    ],
+    "FullHumanReview"
+   ]
+  ]
+ },
+ "need_award": {
+  "values": {
+   "matric_pct": 88.7,
+   "hssc_pct": 80.2,
+   "entry_test": 78.6,
+   "monthly_income_k": 56.0
+  },
+  "facts": [
+   "HsscMet",
+   "HsscStrong",
+   "IncomeBelowLimit",
+   "IncomeVerified",
+   "MatricMet",
+   "RankWithinNeedAwards",
+   "RankWithinSeats"
+  ],
+  "trace": [
+   [
+    "R1",
+    [
+     "MatricMet",
+     "HsscMet"
+    ],
+    "Eligible"
+   ],
+   [
+    "R2",
+    [
+     "Eligible",
+     "RankWithinSeats"
+    ],
+    "RecommendAdmission"
+   ],
+   [
+    "R4",
+    [
+     "RecommendAdmission",
+     "IncomeVerified",
+     "IncomeBelowLimit"
+    ],
+    "NeedEligible"
+   ],
+   [
+    "R5",
+    [
+     "RecommendAdmission",
+     "HsscStrong"
+    ],
+    "MeritEligible"
+   ],
+   [
+    "R6",
+    [
+     "NeedEligible",
+     "RankWithinNeedAwards"
+    ],
+    "RecommendNeedAward"
+   ]
+  ]
+ },
+ "fails_rule": {
+  "values": {
+   "matric_pct": 67.2,
+   "hssc_pct": 58.3,
+   "entry_test": 31.9
+  },
+  "facts": [
+   "IncomeBelowLimit",
+   "IncomeVerified",
+   "MatricMet"
+  ],
+  "missing_facts": [
+   "HsscMet"
+  ]
+ },
+ "points_per_unit": {
+  "matric_pct": 0.08819278581526709,
+  "hssc_pct": 0.1945179293395014,
+  "entry_test": 0.11543424164334802
+ },
+ "intercept": -28.481537029965057,
+ "fields": [
+  "matric_pct",
+  "hssc_pct",
+  "entry_test"
+ ],
+ "share": 0.15,
+ "ga_history": [
+  [
+   0.8365,
+   -0.16233022520961327
+  ],
+  [
+   0.8365,
+   0.3753463146110285
+  ],
+  [
+   0.8365,
+   0.26284159203078905
+  ],
+  [
+   0.8365,
+   0.40297784058002195
+  ],
+  [
+   0.8365,
+   0.43130712710107955
+  ],
+  [
+   0.8365,
+   0.4451001684188288
+  ],
+  [
+   0.8365,
+   0.5025972901258702
+  ],
+  [
+   0.8365,
+   0.47568272435665565
+  ],
+  [
+   0.8365,
+   0.43923430905778704
+  ],
+  [
+   0.8365,
+   0.5415005024717892
+  ],
+  [
+   0.8365,
+   0.5222039781686123
+  ],
+  [
+   0.8365,
+   0.3064219634092311
+  ],
+  [
+   0.8365,
+   0.4063204206242306
+  ],
+  [
+   0.8365,
+   0.3000035819138623
+  ],
+  [
+   0.8365,
+   0.3756109680298175
+  ],
+  [
+   0.8365,
+   0.3759821718550209
+  ],
+  [
+   0.8365,
+   0.4363482182991717
+  ],
+  [
+   0.8365,
+   0.3570038742929812
+  ],
+  [
+   0.8365,
+   0.3673603004473972
+  ],
+  [
+   0.8365,
+   0.2712703965623124
+  ],
+  [
+   0.8365,
+   0.39814934794148404
+  ],
+  [
+   0.8365,
+   0.3785924282860126
+  ],
+  [
+   0.8365,
+   0.35452334015682785
+  ],
+  [
+   0.8365,
+   0.33879230772699204
+  ],
+  [
+   0.8365,
+   0.5619779292218051
+  ],
+  [
+   0.8365,
+   0.5412689802440933
+  ],
+  [
+   0.8365,
+   0.37834542271369065
+  ],
+  [
+   0.8365,
+   0.5505195130599527
+  ],
+  [
+   0.8365,
+   0.3324778384086942
+  ],
+  [
+   0.8365,
+   0.4571089364366003
+  ],
+  [
+   0.8365,
+   0.39867719571034377
+  ],
+  [
+   0.8365,
+   0.15023670731527525
+  ],
+  [
+   0.8365,
+   0.18678248622542765
+  ],
+  [
+   0.8365,
+   0.4327007529170558
+  ],
+  [
+   0.8365,
+   0.413716410764842
+  ],
+  [
+   0.8365,
+   0.41993510230823305
+  ],
+  [
+   0.8365,
+   0.20564664657047482
+  ],
+  [
+   0.8365,
+   0.32889694672082753
+  ],
+  [
+   0.8365,
+   0.22910014120898503
+  ],
+  [
+   0.8365,
+   0.33816967671003473
+  ],
+  [
+   0.8365,
+   0.2358779583102356
+  ]
+ ],
+ "tree": "|--- entry_test <= 60.4\n|   |--- hssc_pct <= 74.2\n|   |   |--- extracurricular <= 3.5\n|   |   |   |--- entry_test <= 53.6\n|   |   |   |   |--- class: 0\n|   |   |   |--- entry_test >  53.6\n|   |   |   |   |--- class: 0\n|   |   |--- extracurricular >  3.5\n|   |   |   |--- entry_test <= 54.8\n|   |   |   |   |--- class: 0\n|   |   |   |--- entry_test >  54.8\n|   |   |   |   |--- class: 0\n|   |--- hssc_pct >  74.2\n|   |   |--- english_score <= 70.5\n|   |   |   |--- extracurricular <= 3.5\n|   |   |   |   |--- class: 0\n|   |   |   |--- extracurricular >  3.5\n|   |   |   |   |--- class: 1\n|   |   |--- english_score >  70.5\n|   |   |   |--- extracurricular <= 2.5\n|   |   |   |   |--- class: 1\n|   |   |   |--- extracurricular >  2.5\n|   |   |   |   |--- class: 1\n|--- entry_test >  60.4\n|   |--- hssc_pct <= 77.1\n|   |   |--- extracurricular <= 3.5\n|   |   |   |--- matric_pct <= 79.5\n|   |   |   |   |--- class: 0\n|   |   |   |--- matric_pct >  79.5\n|   |   |   |   |--- class: 1\n|   |   |--- extracurricular >  3.5\n|   |   |   |--- entry_test <= 69.0\n|   |   |   |   |--- class: 1\n|   |   |   |--- entry_test >  69.0\n|   |   |   |   |--- class: 1\n|   |--- hssc_pct >  77.1\n|   |   |--- extracurricular <= 1.5\n|   |   |   |--- class: 1\n|   |   |--- extracurricular >  1.5\n|   |   |   |--- rural <= 0.5\n|   |   |   |   |--- class: 1\n|   |   |   |--- rural >  0.5\n|   |   |   |   |--- class: 1\n",
+ "tree_leaves": 15
+}

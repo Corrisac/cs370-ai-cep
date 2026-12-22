@@ -42,6 +42,12 @@ def fairness_report(pred, df):
     return out
 
 
+def group_ratio(pred, mask):
+    """Admit rate of the marked group divided by everyone else's."""
+    pred = np.asarray(pred)
+    return pred[mask].mean() / pred[~mask].mean()
+
+
 def selection_rates(pred, df):
     pred = np.asarray(pred)
     return {g: (pred[~m].mean(), pred[m].mean()) for g, m in _masks(df).items()}

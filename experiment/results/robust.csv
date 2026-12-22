@@ -1,0 +1,1081 @@
+seed,kind,level,model,agree_past,acc_true
+201,clean,0.0,Symbolic rules,0.864,0.852
+201,clean,0.0,Neural network,0.904,0.836
+201,clean,0.0,Ensemble,0.898,0.844
+201,clean,0.0,Genetic algorithm,0.904,0.846
+201,clean,0.0,Merit formula (no AI),0.828,0.866
+201,clean,0.0,Our hybrid,0.824,0.91
+201,missing,0.1,Symbolic rules,0.84,0.812
+201,missing,0.1,Neural network,0.892,0.82
+201,missing,0.1,Ensemble,0.898,0.84
+201,missing,0.1,Genetic algorithm,0.9,0.834
+201,missing,0.1,Merit formula (no AI),0.824,0.844
+201,missing,0.1,Our hybrid,0.822,0.906
+201,missing,0.2,Symbolic rules,0.828,0.804
+201,missing,0.2,Neural network,0.882,0.816
+201,missing,0.2,Ensemble,0.888,0.836
+201,missing,0.2,Genetic algorithm,0.884,0.838
+201,missing,0.2,Merit formula (no AI),0.812,0.838
+201,missing,0.2,Our hybrid,0.816,0.892
+201,missing,0.3,Symbolic rules,0.804,0.786
+201,missing,0.3,Neural network,0.854,0.784
+201,missing,0.3,Ensemble,0.884,0.824
+201,missing,0.3,Genetic algorithm,0.886,0.808
+201,missing,0.3,Merit formula (no AI),0.802,0.828
+201,missing,0.3,Our hybrid,0.814,0.884
+201,missing,0.4,Symbolic rules,0.808,0.798
+201,missing,0.4,Neural network,0.846,0.77
+201,missing,0.4,Ensemble,0.882,0.81
+201,missing,0.4,Genetic algorithm,0.88,0.814
+201,missing,0.4,Merit formula (no AI),0.806,0.826
+201,missing,0.4,Our hybrid,0.824,0.87
+201,noise,0.25,Symbolic rules,0.852,0.834
+201,noise,0.25,Neural network,0.896,0.84
+201,noise,0.25,Ensemble,0.896,0.846
+201,noise,0.25,Genetic algorithm,0.898,0.834
+201,noise,0.25,Merit formula (no AI),0.816,0.86
+201,noise,0.25,Our hybrid,0.82,0.898
+201,noise,0.5,Symbolic rules,0.838,0.824
+201,noise,0.5,Neural network,0.868,0.82
+201,noise,0.5,Ensemble,0.886,0.836
+201,noise,0.5,Genetic algorithm,0.884,0.828
+201,noise,0.5,Merit formula (no AI),0.792,0.826
+201,noise,0.5,Our hybrid,0.806,0.868
+201,noise,0.75,Symbolic rules,0.806,0.802
+201,noise,0.75,Neural network,0.848,0.798
+201,noise,0.75,Ensemble,0.85,0.816
+201,noise,0.75,Genetic algorithm,0.848,0.806
+201,noise,0.75,Merit formula (no AI),0.792,0.802
+201,noise,0.75,Our hybrid,0.794,0.844
+201,noise,1.0,Symbolic rules,0.782,0.75
+201,noise,1.0,Neural network,0.838,0.8
+201,noise,1.0,Ensemble,0.834,0.808
+201,noise,1.0,Genetic algorithm,0.832,0.8
+201,noise,1.0,Merit formula (no AI),0.77,0.798
+201,noise,1.0,Our hybrid,0.766,0.804
+202,clean,0.0,Symbolic rules,0.868,0.827
+202,clean,0.0,Neural network,0.912,0.833
+202,clean,0.0,Ensemble,0.924,0.847
+202,clean,0.0,Genetic algorithm,0.912,0.839
+202,clean,0.0,Merit formula (no AI),0.844,0.867
+202,clean,0.0,Our hybrid,0.848,0.909
+202,missing,0.1,Symbolic rules,0.862,0.819
+202,missing,0.1,Neural network,0.908,0.831
+202,missing,0.1,Ensemble,0.918,0.839
+202,missing,0.1,Genetic algorithm,0.904,0.835
+202,missing,0.1,Merit formula (no AI),0.828,0.855
+202,missing,0.1,Our hybrid,0.844,0.895
+202,missing,0.2,Symbolic rules,0.84,0.819
+202,missing,0.2,Neural network,0.874,0.817
+202,missing,0.2,Ensemble,0.918,0.837
+202,missing,0.2,Genetic algorithm,0.902,0.829
+202,missing,0.2,Merit formula (no AI),0.812,0.837
+202,missing,0.2,Our hybrid,0.834,0.901
+202,missing,0.3,Symbolic rules,0.832,0.823
+202,missing,0.3,Neural network,0.864,0.813
+202,missing,0.3,Ensemble,0.898,0.831
+202,missing,0.3,Genetic algorithm,0.884,0.819
+202,missing,0.3,Merit formula (no AI),0.804,0.839
+202,missing,0.3,Our hybrid,0.828,0.899
+202,missing,0.4,Symbolic rules,0.812,0.795
+202,missing,0.4,Neural network,0.844,0.783
+202,missing,0.4,Ensemble,0.89,0.797
+202,missing,0.4,Genetic algorithm,0.874,0.775
+202,missing,0.4,Merit formula (no AI),0.812,0.801
+202,missing,0.4,Our hybrid,0.82,0.849
+202,noise,0.25,Symbolic rules,0.862,0.823
+202,noise,0.25,Neural network,0.9,0.831
+202,noise,0.25,Ensemble,0.908,0.847
+202,noise,0.25,Genetic algorithm,0.904,0.849
+202,noise,0.25,Merit formula (no AI),0.832,0.841
+202,noise,0.25,Our hybrid,0.836,0.889
+202,noise,0.5,Symbolic rules,0.824,0.777
+202,noise,0.5,Neural network,0.888,0.817
+202,noise,0.5,Ensemble,0.888,0.833
+202,noise,0.5,Genetic algorithm,0.888,0.821
+202,noise,0.5,Merit formula (no AI),0.804,0.813
+202,noise,0.5,Our hybrid,0.816,0.869
+202,noise,0.75,Symbolic rules,0.79,0.751
+202,noise,0.75,Neural network,0.872,0.813
+202,noise,0.75,Ensemble,0.87,0.815
+202,noise,0.75,Genetic algorithm,0.854,0.805
+202,noise,0.75,Merit formula (no AI),0.78,0.797
+202,noise,0.75,Our hybrid,0.786,0.833
+202,noise,1.0,Symbolic rules,0.786,0.743
+202,noise,1.0,Neural network,0.832,0.791
+202,noise,1.0,Ensemble,0.826,0.793
+202,noise,1.0,Genetic algorithm,0.83,0.789
+202,noise,1.0,Merit formula (no AI),0.744,0.769
+202,noise,1.0,Our hybrid,0.77,0.809
+203,clean,0.0,Symbolic rules,0.862,0.798
+203,clean,0.0,Neural network,0.91,0.82
+203,clean,0.0,Ensemble,0.918,0.824
+203,clean,0.0,Genetic algorithm,0.914,0.828
+203,clean,0.0,Merit formula (no AI),0.848,0.856
+203,clean,0.0,Our hybrid,0.852,0.892
+203,missing,0.1,Symbolic rules,0.848,0.776
+203,missing,0.1,Neural network,0.9,0.81
+203,missing,0.1,Ensemble,0.906,0.822
+203,missing,0.1,Genetic algorithm,0.902,0.818
+203,missing,0.1,Merit formula (no AI),0.83,0.84
+203,missing,0.1,Our hybrid,0.846,0.888
+203,missing,0.2,Symbolic rules,0.832,0.756
+203,missing,0.2,Neural network,0.888,0.782
+203,missing,0.2,Ensemble,0.884,0.8
+203,missing,0.2,Genetic algorithm,0.882,0.794
+203,missing,0.2,Merit formula (no AI),0.798,0.81
+203,missing,0.2,Our hybrid,0.844,0.87
+203,missing,0.3,Symbolic rules,0.836,0.76
+203,missing,0.3,Neural network,0.874,0.782
+203,missing,0.3,Ensemble,0.878,0.794
+203,missing,0.3,Genetic algorithm,0.874,0.792
+203,missing,0.3,Merit formula (no AI),0.818,0.82
+203,missing,0.3,Our hybrid,0.848,0.886
+203,missing,0.4,Symbolic rules,0.826,0.764
+203,missing,0.4,Neural network,0.854,0.756
+203,missing,0.4,Ensemble,0.896,0.786
+203,missing,0.4,Genetic algorithm,0.884,0.778
+203,missing,0.4,Merit formula (no AI),0.802,0.816
+203,missing,0.4,Our hybrid,0.814,0.868
+203,noise,0.25,Symbolic rules,0.866,0.792
+203,noise,0.25,Neural network,0.904,0.816
+203,noise,0.25,Ensemble,0.912,0.824
+203,noise,0.25,Genetic algorithm,0.904,0.824
+203,noise,0.25,Merit formula (no AI),0.832,0.848
+203,noise,0.25,Our hybrid,0.846,0.882
+203,noise,0.5,Symbolic rules,0.822,0.768
+203,noise,0.5,Neural network,0.892,0.808
+203,noise,0.5,Ensemble,0.898,0.816
+203,noise,0.5,Genetic algorithm,0.894,0.814
+203,noise,0.5,Merit formula (no AI),0.816,0.824
+203,noise,0.5,Our hybrid,0.83,0.866
+203,noise,0.75,Symbolic rules,0.81,0.748
+203,noise,0.75,Neural network,0.86,0.792
+203,noise,0.75,Ensemble,0.858,0.804
+203,noise,0.75,Genetic algorithm,0.852,0.798
+203,noise,0.75,Merit formula (no AI),0.78,0.776
+203,noise,0.75,Our hybrid,0.806,0.828
+203,noise,1.0,Symbolic rules,0.78,0.748
+203,noise,1.0,Neural network,0.838,0.796
+203,noise,1.0,Ensemble,0.84,0.798
+203,noise,1.0,Genetic algorithm,0.834,0.806
+203,noise,1.0,Merit formula (no AI),0.762,0.778
+203,noise,1.0,Our hybrid,0.79,0.838
+204,clean,0.0,Symbolic rules,0.858,0.835
+204,clean,0.0,Neural network,0.888,0.833
+204,clean,0.0,Ensemble,0.902,0.835
+204,clean,0.0,Genetic algorithm,0.888,0.835
+204,clean,0.0,Merit formula (no AI),0.828,0.865
+204,clean,0.0,Our hybrid,0.826,0.927
+204,missing,0.1,Symbolic rules,0.85,0.819
+204,missing,0.1,Neural network,0.874,0.821
+204,missing,0.1,Ensemble,0.892,0.825
+204,missing,0.1,Genetic algorithm,0.884,0.823
+204,missing,0.1,Merit formula (no AI),0.828,0.855
+204,missing,0.1,Our hybrid,0.824,0.919
+204,missing,0.2,Symbolic rules,0.832,0.827
+204,missing,0.2,Neural network,0.864,0.805
+204,missing,0.2,Ensemble,0.884,0.809
+204,missing,0.2,Genetic algorithm,0.876,0.803
+204,missing,0.2,Merit formula (no AI),0.818,0.835
+204,missing,0.2,Our hybrid,0.808,0.891
+204,missing,0.3,Symbolic rules,0.82,0.793
+204,missing,0.3,Neural network,0.832,0.773
+204,missing,0.3,Ensemble,0.872,0.799
+204,missing,0.3,Genetic algorithm,0.862,0.779
+204,missing,0.3,Merit formula (no AI),0.79,0.805
+204,missing,0.3,Our hybrid,0.792,0.875
+204,missing,0.4,Symbolic rules,0.81,0.785
+204,missing,0.4,Neural network,0.812,0.775
+204,missing,0.4,Ensemble,0.858,0.789
+204,missing,0.4,Genetic algorithm,0.848,0.783
+204,missing,0.4,Merit formula (no AI),0.8,0.833
+204,missing,0.4,Our hybrid,0.788,0.871
+204,noise,0.25,Symbolic rules,0.842,0.835
+204,noise,0.25,Neural network,0.892,0.827
+204,noise,0.25,Ensemble,0.896,0.837
+204,noise,0.25,Genetic algorithm,0.886,0.837
+204,noise,0.25,Merit formula (no AI),0.824,0.853
+204,noise,0.25,Our hybrid,0.808,0.899
+204,noise,0.5,Symbolic rules,0.836,0.797
+204,noise,0.5,Neural network,0.876,0.813
+204,noise,0.5,Ensemble,0.886,0.809
+204,noise,0.5,Genetic algorithm,0.876,0.805
+204,noise,0.5,Merit formula (no AI),0.8,0.821
+204,noise,0.5,Our hybrid,0.812,0.879
+204,noise,0.75,Symbolic rules,0.79,0.777
+204,noise,0.75,Neural network,0.846,0.807
+204,noise,0.75,Ensemble,0.844,0.815
+204,noise,0.75,Genetic algorithm,0.84,0.809
+204,noise,0.75,Merit formula (no AI),0.776,0.789
+204,noise,0.75,Our hybrid,0.78,0.839
+204,noise,1.0,Symbolic rules,0.768,0.775
+204,noise,1.0,Neural network,0.826,0.815
+204,noise,1.0,Ensemble,0.842,0.805
+204,noise,1.0,Genetic algorithm,0.828,0.803
+204,noise,1.0,Merit formula (no AI),0.758,0.791
+204,noise,1.0,Our hybrid,0.746,0.829
+205,clean,0.0,Symbolic rules,0.848,0.834
+205,clean,0.0,Neural network,0.906,0.82
+205,clean,0.0,Ensemble,0.902,0.82
+205,clean,0.0,Genetic algorithm,0.894,0.822
+205,clean,0.0,Merit formula (no AI),0.836,0.856
+205,clean,0.0,Our hybrid,0.82,0.914
+205,missing,0.1,Symbolic rules,0.846,0.82
+205,missing,0.1,Neural network,0.888,0.81
+205,missing,0.1,Ensemble,0.894,0.818
+205,missing,0.1,Genetic algorithm,0.888,0.808
+205,missing,0.1,Merit formula (no AI),0.824,0.842
+205,missing,0.1,Our hybrid,0.814,0.906
+205,missing,0.2,Symbolic rules,0.836,0.808
+205,missing,0.2,Neural network,0.876,0.798
+205,missing,0.2,Ensemble,0.886,0.806
+205,missing,0.2,Genetic algorithm,0.88,0.802
+205,missing,0.2,Merit formula (no AI),0.814,0.826
+205,missing,0.2,Our hybrid,0.816,0.902
+205,missing,0.3,Symbolic rules,0.83,0.822
+205,missing,0.3,Neural network,0.844,0.772
+205,missing,0.3,Ensemble,0.876,0.796
+205,missing,0.3,Genetic algorithm,0.864,0.778
+205,missing,0.3,Merit formula (no AI),0.8,0.82
+205,missing,0.3,Our hybrid,0.808,0.88
+205,missing,0.4,Symbolic rules,0.814,0.818
+205,missing,0.4,Neural network,0.828,0.76
+205,missing,0.4,Ensemble,0.864,0.786
+205,missing,0.4,Genetic algorithm,0.862,0.774
+205,missing,0.4,Merit formula (no AI),0.782,0.808
+205,missing,0.4,Our hybrid,0.794,0.874
+205,noise,0.25,Symbolic rules,0.838,0.82
+205,noise,0.25,Neural network,0.89,0.822
+205,noise,0.25,Ensemble,0.894,0.836
+205,noise,0.25,Genetic algorithm,0.886,0.822
+205,noise,0.25,Merit formula (no AI),0.834,0.854
+205,noise,0.25,Our hybrid,0.812,0.908
+205,noise,0.5,Symbolic rules,0.822,0.78
+205,noise,0.5,Neural network,0.874,0.806
+205,noise,0.5,Ensemble,0.88,0.812
+205,noise,0.5,Genetic algorithm,0.862,0.802
+205,noise,0.5,Merit formula (no AI),0.802,0.814
+205,noise,0.5,Our hybrid,0.8,0.872
+205,noise,0.75,Symbolic rules,0.782,0.764
+205,noise,0.75,Neural network,0.85,0.802
+205,noise,0.75,Ensemble,0.844,0.804
+205,noise,0.75,Genetic algorithm,0.836,0.796
+205,noise,0.75,Merit formula (no AI),0.772,0.786
+205,noise,0.75,Our hybrid,0.766,0.844
+205,noise,1.0,Symbolic rules,0.754,0.694
+205,noise,1.0,Neural network,0.838,0.768
+205,noise,1.0,Ensemble,0.836,0.768
+205,noise,1.0,Genetic algorithm,0.836,0.774
+205,noise,1.0,Merit formula (no AI),0.76,0.778
+205,noise,1.0,Our hybrid,0.76,0.792
+206,clean,0.0,Symbolic rules,0.878,0.83
+206,clean,0.0,Neural network,0.908,0.824
+206,clean,0.0,Ensemble,0.918,0.824
+206,clean,0.0,Genetic algorithm,0.926,0.824
+206,clean,0.0,Merit formula (no AI),0.856,0.856
+206,clean,0.0,Our hybrid,0.836,0.914
+206,missing,0.1,Symbolic rules,0.868,0.816
+206,missing,0.1,Neural network,0.902,0.81
+206,missing,0.1,Ensemble,0.912,0.81
+206,missing,0.1,Genetic algorithm,0.91,0.808
+206,missing,0.1,Merit formula (no AI),0.834,0.846
+206,missing,0.1,Our hybrid,0.83,0.916
+206,missing,0.2,Symbolic rules,0.84,0.808
+206,missing,0.2,Neural network,0.886,0.802
+206,missing,0.2,Ensemble,0.906,0.796
+206,missing,0.2,Genetic algorithm,0.904,0.802
+206,missing,0.2,Merit formula (no AI),0.83,0.822
+206,missing,0.2,Our hybrid,0.828,0.91
+206,missing,0.3,Symbolic rules,0.828,0.806
+206,missing,0.3,Neural network,0.866,0.776
+206,missing,0.3,Ensemble,0.888,0.788
+206,missing,0.3,Genetic algorithm,0.888,0.778
+206,missing,0.3,Merit formula (no AI),0.806,0.826
+206,missing,0.3,Our hybrid,0.832,0.894
+206,missing,0.4,Symbolic rules,0.836,0.802
+206,missing,0.4,Neural network,0.852,0.784
+206,missing,0.4,Ensemble,0.892,0.786
+206,missing,0.4,Genetic algorithm,0.872,0.764
+206,missing,0.4,Merit formula (no AI),0.822,0.822
+206,missing,0.4,Our hybrid,0.82,0.882
+206,noise,0.25,Symbolic rules,0.872,0.822
+206,noise,0.25,Neural network,0.894,0.822
+206,noise,0.25,Ensemble,0.914,0.812
+206,noise,0.25,Genetic algorithm,0.918,0.818
+206,noise,0.25,Merit formula (no AI),0.86,0.854
+206,noise,0.25,Our hybrid,0.842,0.902
+206,noise,0.5,Symbolic rules,0.838,0.792
+206,noise,0.5,Neural network,0.868,0.818
+206,noise,0.5,Ensemble,0.878,0.82
+206,noise,0.5,Genetic algorithm,0.876,0.816
+206,noise,0.5,Merit formula (no AI),0.812,0.826
+206,noise,0.5,Our hybrid,0.81,0.876
+206,noise,0.75,Symbolic rules,0.794,0.756
+206,noise,0.75,Neural network,0.852,0.804
+206,noise,0.75,Ensemble,0.86,0.806
+206,noise,0.75,Genetic algorithm,0.862,0.812
+206,noise,0.75,Merit formula (no AI),0.79,0.806
+206,noise,0.75,Our hybrid,0.794,0.854
+206,noise,1.0,Symbolic rules,0.772,0.738
+206,noise,1.0,Neural network,0.838,0.776
+206,noise,1.0,Ensemble,0.842,0.786
+206,noise,1.0,Genetic algorithm,0.842,0.786
+206,noise,1.0,Merit formula (no AI),0.768,0.774
+206,noise,1.0,Our hybrid,0.776,0.806
+207,clean,0.0,Symbolic rules,0.85,0.819
+207,clean,0.0,Neural network,0.898,0.837
+207,clean,0.0,Ensemble,0.91,0.849
+207,clean,0.0,Genetic algorithm,0.908,0.839
+207,clean,0.0,Merit formula (no AI),0.838,0.863
+207,clean,0.0,Our hybrid,0.848,0.901
+207,missing,0.1,Symbolic rules,0.838,0.811
+207,missing,0.1,Neural network,0.882,0.821
+207,missing,0.1,Ensemble,0.902,0.833
+207,missing,0.1,Genetic algorithm,0.904,0.829
+207,missing,0.1,Merit formula (no AI),0.82,0.831
+207,missing,0.1,Our hybrid,0.838,0.895
+207,missing,0.2,Symbolic rules,0.834,0.805
+207,missing,0.2,Neural network,0.86,0.797
+207,missing,0.2,Ensemble,0.898,0.823
+207,missing,0.2,Genetic algorithm,0.888,0.819
+207,missing,0.2,Merit formula (no AI),0.8,0.817
+207,missing,0.2,Our hybrid,0.838,0.897
+207,missing,0.3,Symbolic rules,0.816,0.791
+207,missing,0.3,Neural network,0.828,0.773
+207,missing,0.3,Ensemble,0.872,0.809
+207,missing,0.3,Genetic algorithm,0.86,0.801
+207,missing,0.3,Merit formula (no AI),0.792,0.805
+207,missing,0.3,Our hybrid,0.826,0.875
+207,missing,0.4,Symbolic rules,0.8,0.779
+207,missing,0.4,Neural network,0.824,0.745
+207,missing,0.4,Ensemble,0.868,0.783
+207,missing,0.4,Genetic algorithm,0.864,0.773
+207,missing,0.4,Merit formula (no AI),0.782,0.807
+207,missing,0.4,Our hybrid,0.82,0.855
+207,noise,0.25,Symbolic rules,0.844,0.823
+207,noise,0.25,Neural network,0.896,0.827
+207,noise,0.25,Ensemble,0.904,0.841
+207,noise,0.25,Genetic algorithm,0.906,0.841
+207,noise,0.25,Merit formula (no AI),0.832,0.859
+207,noise,0.25,Our hybrid,0.848,0.897
+207,noise,0.5,Symbolic rules,0.83,0.807
+207,noise,0.5,Neural network,0.87,0.803
+207,noise,0.5,Ensemble,0.874,0.823
+207,noise,0.5,Genetic algorithm,0.872,0.815
+207,noise,0.5,Merit formula (no AI),0.79,0.819
+207,noise,0.5,Our hybrid,0.828,0.863
+207,noise,0.75,Symbolic rules,0.798,0.793
+207,noise,0.75,Neural network,0.844,0.789
+207,noise,0.75,Ensemble,0.848,0.811
+207,noise,0.75,Genetic algorithm,0.848,0.799
+207,noise,0.75,Merit formula (no AI),0.766,0.785
+207,noise,0.75,Our hybrid,0.792,0.841
+207,noise,1.0,Symbolic rules,0.758,0.757
+207,noise,1.0,Neural network,0.838,0.779
+207,noise,1.0,Ensemble,0.834,0.781
+207,noise,1.0,Genetic algorithm,0.836,0.775
+207,noise,1.0,Merit formula (no AI),0.764,0.779
+207,noise,1.0,Our hybrid,0.776,0.809
+208,clean,0.0,Symbolic rules,0.87,0.833
+208,clean,0.0,Neural network,0.92,0.833
+208,clean,0.0,Ensemble,0.918,0.845
+208,clean,0.0,Genetic algorithm,0.918,0.847
+208,clean,0.0,Merit formula (no AI),0.846,0.885
+208,clean,0.0,Our hybrid,0.846,0.915
+208,missing,0.1,Symbolic rules,0.862,0.817
+208,missing,0.1,Neural network,0.906,0.819
+208,missing,0.1,Ensemble,0.91,0.839
+208,missing,0.1,Genetic algorithm,0.912,0.827
+208,missing,0.1,Merit formula (no AI),0.836,0.853
+208,missing,0.1,Our hybrid,0.844,0.907
+208,missing,0.2,Symbolic rules,0.848,0.809
+208,missing,0.2,Neural network,0.888,0.813
+208,missing,0.2,Ensemble,0.908,0.835
+208,missing,0.2,Genetic algorithm,0.904,0.825
+208,missing,0.2,Merit formula (no AI),0.818,0.849
+208,missing,0.2,Our hybrid,0.836,0.911
+208,missing,0.3,Symbolic rules,0.852,0.805
+208,missing,0.3,Neural network,0.866,0.791
+208,missing,0.3,Ensemble,0.894,0.825
+208,missing,0.3,Genetic algorithm,0.888,0.807
+208,missing,0.3,Merit formula (no AI),0.804,0.823
+208,missing,0.3,Our hybrid,0.816,0.875
+208,missing,0.4,Symbolic rules,0.834,0.797
+208,missing,0.4,Neural network,0.854,0.761
+208,missing,0.4,Ensemble,0.888,0.803
+208,missing,0.4,Genetic algorithm,0.898,0.801
+208,missing,0.4,Merit formula (no AI),0.81,0.823
+208,missing,0.4,Our hybrid,0.814,0.873
+208,noise,0.25,Symbolic rules,0.87,0.833
+208,noise,0.25,Neural network,0.92,0.831
+208,noise,0.25,Ensemble,0.918,0.851
+208,noise,0.25,Genetic algorithm,0.924,0.843
+208,noise,0.25,Merit formula (no AI),0.842,0.853
+208,noise,0.25,Our hybrid,0.846,0.895
+208,noise,0.5,Symbolic rules,0.83,0.813
+208,noise,0.5,Neural network,0.888,0.831
+208,noise,0.5,Ensemble,0.884,0.831
+208,noise,0.5,Genetic algorithm,0.88,0.835
+208,noise,0.5,Merit formula (no AI),0.798,0.833
+208,noise,0.5,Our hybrid,0.81,0.871
+208,noise,0.75,Symbolic rules,0.798,0.769
+208,noise,0.75,Neural network,0.878,0.811
+208,noise,0.75,Ensemble,0.86,0.811
+208,noise,0.75,Genetic algorithm,0.87,0.813
+208,noise,0.75,Merit formula (no AI),0.754,0.773
+208,noise,0.75,Our hybrid,0.804,0.817
+208,noise,1.0,Symbolic rules,0.79,0.763
+208,noise,1.0,Neural network,0.854,0.803
+208,noise,1.0,Ensemble,0.858,0.805
+208,noise,1.0,Genetic algorithm,0.85,0.793
+208,noise,1.0,Merit formula (no AI),0.78,0.797
+208,noise,1.0,Our hybrid,0.782,0.817
+209,clean,0.0,Symbolic rules,0.88,0.837
+209,clean,0.0,Neural network,0.888,0.801
+209,clean,0.0,Ensemble,0.918,0.831
+209,clean,0.0,Genetic algorithm,0.908,0.815
+209,clean,0.0,Merit formula (no AI),0.87,0.861
+209,clean,0.0,Our hybrid,0.856,0.911
+209,missing,0.1,Symbolic rules,0.862,0.817
+209,missing,0.1,Neural network,0.874,0.787
+209,missing,0.1,Ensemble,0.9,0.819
+209,missing,0.1,Genetic algorithm,0.894,0.801
+209,missing,0.1,Merit formula (no AI),0.846,0.845
+209,missing,0.1,Our hybrid,0.854,0.903
+209,missing,0.2,Symbolic rules,0.842,0.803
+209,missing,0.2,Neural network,0.854,0.785
+209,missing,0.2,Ensemble,0.9,0.809
+209,missing,0.2,Genetic algorithm,0.88,0.801
+209,missing,0.2,Merit formula (no AI),0.832,0.827
+209,missing,0.2,Our hybrid,0.84,0.889
+209,missing,0.3,Symbolic rules,0.83,0.817
+209,missing,0.3,Neural network,0.85,0.767
+209,missing,0.3,Ensemble,0.894,0.793
+209,missing,0.3,Genetic algorithm,0.878,0.781
+209,missing,0.3,Merit formula (no AI),0.82,0.819
+209,missing,0.3,Our hybrid,0.834,0.879
+209,missing,0.4,Symbolic rules,0.828,0.815
+209,missing,0.4,Neural network,0.834,0.747
+209,missing,0.4,Ensemble,0.872,0.777
+209,missing,0.4,Genetic algorithm,0.868,0.771
+209,missing,0.4,Merit formula (no AI),0.828,0.817
+209,missing,0.4,Our hybrid,0.844,0.871
+209,noise,0.25,Symbolic rules,0.862,0.827
+209,noise,0.25,Neural network,0.878,0.803
+209,noise,0.25,Ensemble,0.912,0.831
+209,noise,0.25,Genetic algorithm,0.902,0.817
+209,noise,0.25,Merit formula (no AI),0.858,0.853
+209,noise,0.25,Our hybrid,0.856,0.903
+209,noise,0.5,Symbolic rules,0.85,0.783
+209,noise,0.5,Neural network,0.868,0.795
+209,noise,0.5,Ensemble,0.894,0.813
+209,noise,0.5,Genetic algorithm,0.884,0.809
+209,noise,0.5,Merit formula (no AI),0.822,0.815
+209,noise,0.5,Our hybrid,0.826,0.867
+209,noise,0.75,Symbolic rules,0.796,0.741
+209,noise,0.75,Neural network,0.862,0.785
+209,noise,0.75,Ensemble,0.866,0.803
+209,noise,0.75,Genetic algorithm,0.858,0.799
+209,noise,0.75,Merit formula (no AI),0.806,0.801
+209,noise,0.75,Our hybrid,0.82,0.841
+209,noise,1.0,Symbolic rules,0.794,0.711
+209,noise,1.0,Neural network,0.824,0.773
+209,noise,1.0,Ensemble,0.82,0.767
+209,noise,1.0,Genetic algorithm,0.828,0.765
+209,noise,1.0,Merit formula (no AI),0.776,0.749
+209,noise,1.0,Our hybrid,0.782,0.785
+210,clean,0.0,Symbolic rules,0.884,0.848
+210,clean,0.0,Neural network,0.92,0.844
+210,clean,0.0,Ensemble,0.924,0.846
+210,clean,0.0,Genetic algorithm,0.92,0.842
+210,clean,0.0,Merit formula (no AI),0.854,0.868
+210,clean,0.0,Our hybrid,0.874,0.918
+210,missing,0.1,Symbolic rules,0.88,0.844
+210,missing,0.1,Neural network,0.918,0.844
+210,missing,0.1,Ensemble,0.916,0.844
+210,missing,0.1,Genetic algorithm,0.912,0.836
+210,missing,0.1,Merit formula (no AI),0.844,0.844
+210,missing,0.1,Our hybrid,0.872,0.912
+210,missing,0.2,Symbolic rules,0.858,0.812
+210,missing,0.2,Neural network,0.894,0.834
+210,missing,0.2,Ensemble,0.906,0.832
+210,missing,0.2,Genetic algorithm,0.904,0.824
+210,missing,0.2,Merit formula (no AI),0.808,0.828
+210,missing,0.2,Our hybrid,0.858,0.91
+210,missing,0.3,Symbolic rules,0.848,0.8
+210,missing,0.3,Neural network,0.88,0.822
+210,missing,0.3,Ensemble,0.898,0.812
+210,missing,0.3,Genetic algorithm,0.894,0.808
+210,missing,0.3,Merit formula (no AI),0.802,0.82
+210,missing,0.3,Our hybrid,0.862,0.912
+210,missing,0.4,Symbolic rules,0.85,0.814
+210,missing,0.4,Neural network,0.87,0.81
+210,missing,0.4,Ensemble,0.898,0.816
+210,missing,0.4,Genetic algorithm,0.884,0.804
+210,missing,0.4,Merit formula (no AI),0.822,0.832
+210,missing,0.4,Our hybrid,0.848,0.878
+210,noise,0.25,Symbolic rules,0.866,0.84
+210,noise,0.25,Neural network,0.91,0.846
+210,noise,0.25,Ensemble,0.91,0.848
+210,noise,0.25,Genetic algorithm,0.91,0.842
+210,noise,0.25,Merit formula (no AI),0.842,0.85
+210,noise,0.25,Our hybrid,0.862,0.906
+210,noise,0.5,Symbolic rules,0.84,0.822
+210,noise,0.5,Neural network,0.896,0.838
+210,noise,0.5,Ensemble,0.894,0.85
+210,noise,0.5,Genetic algorithm,0.894,0.848
+210,noise,0.5,Merit formula (no AI),0.82,0.826
+210,noise,0.5,Our hybrid,0.85,0.878
+210,noise,0.75,Symbolic rules,0.808,0.8
+210,noise,0.75,Neural network,0.872,0.828
+210,noise,0.75,Ensemble,0.872,0.824
+210,noise,0.75,Genetic algorithm,0.876,0.822
+210,noise,0.75,Merit formula (no AI),0.804,0.82
+210,noise,0.75,Our hybrid,0.83,0.866
+210,noise,1.0,Symbolic rules,0.758,0.736
+210,noise,1.0,Neural network,0.832,0.782
+210,noise,1.0,Ensemble,0.83,0.776
+210,noise,1.0,Genetic algorithm,0.83,0.776
+210,noise,1.0,Merit formula (no AI),0.76,0.782
+210,noise,1.0,Our hybrid,0.788,0.81
+211,clean,0.0,Symbolic rules,0.862,0.855
+211,clean,0.0,Neural network,0.908,0.835
+211,clean,0.0,Ensemble,0.908,0.845
+211,clean,0.0,Genetic algorithm,0.914,0.847
+211,clean,0.0,Merit formula (no AI),0.848,0.875
+211,clean,0.0,Our hybrid,0.858,0.895
+211,missing,0.1,Symbolic rules,0.834,0.823
+211,missing,0.1,Neural network,0.888,0.831
+211,missing,0.1,Ensemble,0.904,0.841
+211,missing,0.1,Genetic algorithm,0.904,0.839
+211,missing,0.1,Merit formula (no AI),0.834,0.857
+211,missing,0.1,Our hybrid,0.852,0.897
+211,missing,0.2,Symbolic rules,0.81,0.775
+211,missing,0.2,Neural network,0.888,0.817
+211,missing,0.2,Ensemble,0.894,0.837
+211,missing,0.2,Genetic algorithm,0.892,0.823
+211,missing,0.2,Merit formula (no AI),0.816,0.857
+211,missing,0.2,Our hybrid,0.834,0.891
+211,missing,0.3,Symbolic rules,0.812,0.773
+211,missing,0.3,Neural network,0.862,0.803
+211,missing,0.3,Ensemble,0.888,0.815
+211,missing,0.3,Genetic algorithm,0.884,0.811
+211,missing,0.3,Merit formula (no AI),0.79,0.833
+211,missing,0.3,Our hybrid,0.83,0.879
+211,missing,0.4,Symbolic rules,0.788,0.783
+211,missing,0.4,Neural network,0.832,0.777
+211,missing,0.4,Ensemble,0.878,0.809
+211,missing,0.4,Genetic algorithm,0.87,0.789
+211,missing,0.4,Merit formula (no AI),0.798,0.803
+211,missing,0.4,Our hybrid,0.816,0.861
+211,noise,0.25,Symbolic rules,0.844,0.827
+211,noise,0.25,Neural network,0.902,0.831
+211,noise,0.25,Ensemble,0.902,0.839
+211,noise,0.25,Genetic algorithm,0.9,0.841
+211,noise,0.25,Merit formula (no AI),0.832,0.859
+211,noise,0.25,Our hybrid,0.85,0.881
+211,noise,0.5,Symbolic rules,0.83,0.801
+211,noise,0.5,Neural network,0.882,0.819
+211,noise,0.5,Ensemble,0.87,0.819
+211,noise,0.5,Genetic algorithm,0.872,0.817
+211,noise,0.5,Merit formula (no AI),0.814,0.833
+211,noise,0.5,Our hybrid,0.832,0.861
+211,noise,0.75,Symbolic rules,0.798,0.757
+211,noise,0.75,Neural network,0.86,0.817
+211,noise,0.75,Ensemble,0.848,0.811
+211,noise,0.75,Genetic algorithm,0.854,0.815
+211,noise,0.75,Merit formula (no AI),0.784,0.799
+211,noise,0.75,Our hybrid,0.796,0.821
+211,noise,1.0,Symbolic rules,0.778,0.735
+211,noise,1.0,Neural network,0.84,0.807
+211,noise,1.0,Ensemble,0.82,0.795
+211,noise,1.0,Genetic algorithm,0.83,0.805
+211,noise,1.0,Merit formula (no AI),0.762,0.771
+211,noise,1.0,Our hybrid,0.772,0.813
+212,clean,0.0,Symbolic rules,0.884,0.832
+212,clean,0.0,Neural network,0.918,0.838
+212,clean,0.0,Ensemble,0.908,0.854
+212,clean,0.0,Genetic algorithm,0.914,0.842
+212,clean,0.0,Merit formula (no AI),0.858,0.868
+212,clean,0.0,Our hybrid,0.838,0.9
+212,missing,0.1,Symbolic rules,0.872,0.838
+212,missing,0.1,Neural network,0.898,0.828
+212,missing,0.1,Ensemble,0.9,0.842
+212,missing,0.1,Genetic algorithm,0.904,0.84
+212,missing,0.1,Merit formula (no AI),0.848,0.844
+212,missing,0.1,Our hybrid,0.836,0.898
+212,missing,0.2,Symbolic rules,0.858,0.838
+212,missing,0.2,Neural network,0.878,0.816
+212,missing,0.2,Ensemble,0.89,0.828
+212,missing,0.2,Genetic algorithm,0.898,0.824
+212,missing,0.2,Merit formula (no AI),0.824,0.832
+212,missing,0.2,Our hybrid,0.83,0.896
+212,missing,0.3,Symbolic rules,0.842,0.842
+212,missing,0.3,Neural network,0.858,0.798
+212,missing,0.3,Ensemble,0.88,0.806
+212,missing,0.3,Genetic algorithm,0.884,0.802
+212,missing,0.3,Merit formula (no AI),0.818,0.848
+212,missing,0.3,Our hybrid,0.832,0.888
+212,missing,0.4,Symbolic rules,0.804,0.824
+212,missing,0.4,Neural network,0.838,0.774
+212,missing,0.4,Ensemble,0.86,0.808
+212,missing,0.4,Genetic algorithm,0.866,0.8
+212,missing,0.4,Merit formula (no AI),0.814,0.838
+212,missing,0.4,Our hybrid,0.814,0.872
+212,noise,0.25,Symbolic rules,0.866,0.818
+212,noise,0.25,Neural network,0.898,0.838
+212,noise,0.25,Ensemble,0.898,0.846
+212,noise,0.25,Genetic algorithm,0.904,0.848
+212,noise,0.25,Merit formula (no AI),0.842,0.854
+212,noise,0.25,Our hybrid,0.83,0.888
+212,noise,0.5,Symbolic rules,0.842,0.808
+212,noise,0.5,Neural network,0.882,0.82
+212,noise,0.5,Ensemble,0.892,0.83
+212,noise,0.5,Genetic algorithm,0.898,0.828
+212,noise,0.5,Merit formula (no AI),0.818,0.824
+212,noise,0.5,Our hybrid,0.834,0.866
+212,noise,0.75,Symbolic rules,0.778,0.784
+212,noise,0.75,Neural network,0.856,0.804
+212,noise,0.75,Ensemble,0.864,0.814
+212,noise,0.75,Genetic algorithm,0.852,0.812
+212,noise,0.75,Merit formula (no AI),0.768,0.798
+212,noise,0.75,Our hybrid,0.798,0.838
+212,noise,1.0,Symbolic rules,0.738,0.736
+212,noise,1.0,Neural network,0.826,0.796
+212,noise,1.0,Ensemble,0.806,0.788
+212,noise,1.0,Genetic algorithm,0.812,0.79
+212,noise,1.0,Merit formula (no AI),0.75,0.768
+212,noise,1.0,Our hybrid,0.764,0.802
+213,clean,0.0,Symbolic rules,0.876,0.864
+213,clean,0.0,Neural network,0.884,0.834
+213,clean,0.0,Ensemble,0.912,0.852
+213,clean,0.0,Genetic algorithm,0.902,0.842
+213,clean,0.0,Merit formula (no AI),0.85,0.854
+213,clean,0.0,Our hybrid,0.848,0.908
+213,missing,0.1,Symbolic rules,0.872,0.868
+213,missing,0.1,Neural network,0.864,0.814
+213,missing,0.1,Ensemble,0.912,0.856
+213,missing,0.1,Genetic algorithm,0.902,0.844
+213,missing,0.1,Merit formula (no AI),0.846,0.852
+213,missing,0.1,Our hybrid,0.846,0.906
+213,missing,0.2,Symbolic rules,0.844,0.838
+213,missing,0.2,Neural network,0.852,0.796
+213,missing,0.2,Ensemble,0.898,0.826
+213,missing,0.2,Genetic algorithm,0.888,0.814
+213,missing,0.2,Merit formula (no AI),0.82,0.84
+213,missing,0.2,Our hybrid,0.842,0.906
+213,missing,0.3,Symbolic rules,0.828,0.812
+213,missing,0.3,Neural network,0.846,0.782
+213,missing,0.3,Ensemble,0.882,0.814
+213,missing,0.3,Genetic algorithm,0.874,0.806
+213,missing,0.3,Merit formula (no AI),0.814,0.824
+213,missing,0.3,Our hybrid,0.824,0.884
+213,missing,0.4,Symbolic rules,0.812,0.798
+213,missing,0.4,Neural network,0.828,0.766
+213,missing,0.4,Ensemble,0.87,0.808
+213,missing,0.4,Genetic algorithm,0.866,0.806
+213,missing,0.4,Merit formula (no AI),0.802,0.826
+213,missing,0.4,Our hybrid,0.836,0.892
+213,noise,0.25,Symbolic rules,0.862,0.848
+213,noise,0.25,Neural network,0.874,0.838
+213,noise,0.25,Ensemble,0.892,0.856
+213,noise,0.25,Genetic algorithm,0.898,0.846
+213,noise,0.25,Merit formula (no AI),0.836,0.842
+213,noise,0.25,Our hybrid,0.842,0.904
+213,noise,0.5,Symbolic rules,0.848,0.842
+213,noise,0.5,Neural network,0.854,0.822
+213,noise,0.5,Ensemble,0.88,0.836
+213,noise,0.5,Genetic algorithm,0.88,0.828
+213,noise,0.5,Merit formula (no AI),0.812,0.826
+213,noise,0.5,Our hybrid,0.834,0.884
+213,noise,0.75,Symbolic rules,0.816,0.802
+213,noise,0.75,Neural network,0.842,0.824
+213,noise,0.75,Ensemble,0.854,0.82
+213,noise,0.75,Genetic algorithm,0.854,0.82
+213,noise,0.75,Merit formula (no AI),0.806,0.804
+213,noise,0.75,Our hybrid,0.804,0.844
+213,noise,1.0,Symbolic rules,0.794,0.748
+213,noise,1.0,Neural network,0.802,0.774
+213,noise,1.0,Ensemble,0.824,0.776
+213,noise,1.0,Genetic algorithm,0.828,0.77
+213,noise,1.0,Merit formula (no AI),0.748,0.766
+213,noise,1.0,Our hybrid,0.78,0.81
+214,clean,0.0,Symbolic rules,0.882,0.847
+214,clean,0.0,Neural network,0.924,0.825
+214,clean,0.0,Ensemble,0.928,0.835
+214,clean,0.0,Genetic algorithm,0.924,0.829
+214,clean,0.0,Merit formula (no AI),0.862,0.867
+214,clean,0.0,Our hybrid,0.84,0.909
+214,missing,0.1,Symbolic rules,0.874,0.847
+214,missing,0.1,Neural network,0.916,0.819
+214,missing,0.1,Ensemble,0.922,0.831
+214,missing,0.1,Genetic algorithm,0.916,0.819
+214,missing,0.1,Merit formula (no AI),0.832,0.841
+214,missing,0.1,Our hybrid,0.834,0.907
+214,missing,0.2,Symbolic rules,0.85,0.825
+214,missing,0.2,Neural network,0.908,0.813
+214,missing,0.2,Ensemble,0.912,0.817
+214,missing,0.2,Genetic algorithm,0.914,0.809
+214,missing,0.2,Merit formula (no AI),0.814,0.817
+214,missing,0.2,Our hybrid,0.836,0.901
+214,missing,0.3,Symbolic rules,0.828,0.813
+214,missing,0.3,Neural network,0.894,0.793
+214,missing,0.3,Ensemble,0.894,0.807
+214,missing,0.3,Genetic algorithm,0.9,0.807
+214,missing,0.3,Merit formula (no AI),0.82,0.813
+214,missing,0.3,Our hybrid,0.816,0.897
+214,missing,0.4,Symbolic rules,0.808,0.799
+214,missing,0.4,Neural network,0.862,0.773
+214,missing,0.4,Ensemble,0.886,0.793
+214,missing,0.4,Genetic algorithm,0.87,0.791
+214,missing,0.4,Merit formula (no AI),0.8,0.819
+214,missing,0.4,Our hybrid,0.808,0.883
+214,noise,0.25,Symbolic rules,0.858,0.835
+214,noise,0.25,Neural network,0.906,0.829
+214,noise,0.25,Ensemble,0.916,0.835
+214,noise,0.25,Genetic algorithm,0.91,0.835
+214,noise,0.25,Merit formula (no AI),0.842,0.861
+214,noise,0.25,Our hybrid,0.824,0.901
+214,noise,0.5,Symbolic rules,0.844,0.791
+214,noise,0.5,Neural network,0.892,0.827
+214,noise,0.5,Ensemble,0.882,0.823
+214,noise,0.5,Genetic algorithm,0.886,0.823
+214,noise,0.5,Merit formula (no AI),0.826,0.829
+214,noise,0.5,Our hybrid,0.812,0.869
+214,noise,0.75,Symbolic rules,0.798,0.759
+214,noise,0.75,Neural network,0.874,0.817
+214,noise,0.75,Ensemble,0.862,0.809
+214,noise,0.75,Genetic algorithm,0.86,0.815
+214,noise,0.75,Merit formula (no AI),0.782,0.795
+214,noise,0.75,Our hybrid,0.81,0.839
+214,noise,1.0,Symbolic rules,0.776,0.723
+214,noise,1.0,Neural network,0.846,0.779
+214,noise,1.0,Ensemble,0.84,0.779
+214,noise,1.0,Genetic algorithm,0.842,0.779
+214,noise,1.0,Merit formula (no AI),0.764,0.781
+214,noise,1.0,Our hybrid,0.76,0.799
+215,clean,0.0,Symbolic rules,0.874,0.85
+215,clean,0.0,Neural network,0.884,0.844
+215,clean,0.0,Ensemble,0.904,0.856
+215,clean,0.0,Genetic algorithm,0.896,0.848
+215,clean,0.0,Merit formula (no AI),0.844,0.874
+215,clean,0.0,Our hybrid,0.856,0.92
+215,missing,0.1,Symbolic rules,0.866,0.848
+215,missing,0.1,Neural network,0.87,0.834
+215,missing,0.1,Ensemble,0.898,0.846
+215,missing,0.1,Genetic algorithm,0.89,0.838
+215,missing,0.1,Merit formula (no AI),0.824,0.858
+215,missing,0.1,Our hybrid,0.858,0.914
+215,missing,0.2,Symbolic rules,0.85,0.824
+215,missing,0.2,Neural network,0.854,0.81
+215,missing,0.2,Ensemble,0.884,0.836
+215,missing,0.2,Genetic algorithm,0.878,0.822
+215,missing,0.2,Merit formula (no AI),0.812,0.848
+215,missing,0.2,Our hybrid,0.838,0.908
+215,missing,0.3,Symbolic rules,0.85,0.822
+215,missing,0.3,Neural network,0.854,0.794
+215,missing,0.3,Ensemble,0.896,0.826
+215,missing,0.3,Genetic algorithm,0.88,0.8
+215,missing,0.3,Merit formula (no AI),0.812,0.83
+215,missing,0.3,Our hybrid,0.84,0.89
+215,missing,0.4,Symbolic rules,0.81,0.802
+215,missing,0.4,Neural network,0.832,0.772
+215,missing,0.4,Ensemble,0.868,0.824
+215,missing,0.4,Genetic algorithm,0.854,0.786
+215,missing,0.4,Merit formula (no AI),0.8,0.832
+215,missing,0.4,Our hybrid,0.82,0.874
+215,noise,0.25,Symbolic rules,0.868,0.826
+215,noise,0.25,Neural network,0.886,0.826
+215,noise,0.25,Ensemble,0.896,0.846
+215,noise,0.25,Genetic algorithm,0.89,0.83
+215,noise,0.25,Merit formula (no AI),0.84,0.858
+215,noise,0.25,Our hybrid,0.858,0.884
+215,noise,0.5,Symbolic rules,0.83,0.818
+215,noise,0.5,Neural network,0.882,0.826
+215,noise,0.5,Ensemble,0.886,0.838
+215,noise,0.5,Genetic algorithm,0.88,0.836
+215,noise,0.5,Merit formula (no AI),0.804,0.834
+215,noise,0.5,Our hybrid,0.834,0.884
+215,noise,0.75,Symbolic rules,0.788,0.778
+215,noise,0.75,Neural network,0.85,0.818
+215,noise,0.75,Ensemble,0.844,0.822
+215,noise,0.75,Genetic algorithm,0.854,0.812
+215,noise,0.75,Merit formula (no AI),0.784,0.802
+215,noise,0.75,Our hybrid,0.794,0.836
+215,noise,1.0,Symbolic rules,0.778,0.742
+215,noise,1.0,Neural network,0.846,0.804
+215,noise,1.0,Ensemble,0.852,0.802
+215,noise,1.0,Genetic algorithm,0.842,0.8
+215,noise,1.0,Merit formula (no AI),0.788,0.778
+215,noise,1.0,Our hybrid,0.796,0.808
+216,clean,0.0,Symbolic rules,0.864,0.851
+216,clean,0.0,Neural network,0.904,0.833
+216,clean,0.0,Ensemble,0.902,0.837
+216,clean,0.0,Genetic algorithm,0.904,0.831
+216,clean,0.0,Merit formula (no AI),0.828,0.851
+216,clean,0.0,Our hybrid,0.822,0.895
+216,missing,0.1,Symbolic rules,0.852,0.835
+216,missing,0.1,Neural network,0.902,0.835
+216,missing,0.1,Ensemble,0.898,0.841
+216,missing,0.1,Genetic algorithm,0.894,0.823
+216,missing,0.1,Merit formula (no AI),0.81,0.833
+216,missing,0.1,Our hybrid,0.818,0.895
+216,missing,0.2,Symbolic rules,0.84,0.847
+216,missing,0.2,Neural network,0.886,0.825
+216,missing,0.2,Ensemble,0.894,0.817
+216,missing,0.2,Genetic algorithm,0.884,0.819
+216,missing,0.2,Merit formula (no AI),0.81,0.837
+216,missing,0.2,Our hybrid,0.816,0.893
+216,missing,0.3,Symbolic rules,0.814,0.829
+216,missing,0.3,Neural network,0.884,0.819
+216,missing,0.3,Ensemble,0.894,0.813
+216,missing,0.3,Genetic algorithm,0.882,0.793
+216,missing,0.3,Merit formula (no AI),0.794,0.825
+216,missing,0.3,Our hybrid,0.808,0.883
+216,missing,0.4,Symbolic rules,0.808,0.819
+216,missing,0.4,Neural network,0.856,0.809
+216,missing,0.4,Ensemble,0.88,0.811
+216,missing,0.4,Genetic algorithm,0.864,0.789
+216,missing,0.4,Merit formula (no AI),0.798,0.817
+216,missing,0.4,Our hybrid,0.79,0.845
+216,noise,0.25,Symbolic rules,0.844,0.835
+216,noise,0.25,Neural network,0.894,0.837
+216,noise,0.25,Ensemble,0.9,0.839
+216,noise,0.25,Genetic algorithm,0.89,0.835
+216,noise,0.25,Merit formula (no AI),0.814,0.835
+216,noise,0.25,Our hybrid,0.82,0.879
+216,noise,0.5,Symbolic rules,0.83,0.791
+216,noise,0.5,Neural network,0.872,0.821
+216,noise,0.5,Ensemble,0.866,0.819
+216,noise,0.5,Genetic algorithm,0.872,0.823
+216,noise,0.5,Merit formula (no AI),0.796,0.797
+216,noise,0.5,Our hybrid,0.796,0.857
+216,noise,0.75,Symbolic rules,0.8,0.757
+216,noise,0.75,Neural network,0.866,0.813
+216,noise,0.75,Ensemble,0.858,0.801
+216,noise,0.75,Genetic algorithm,0.858,0.797
+216,noise,0.75,Merit formula (no AI),0.782,0.783
+216,noise,0.75,Our hybrid,0.794,0.843
+216,noise,1.0,Symbolic rules,0.772,0.751
+216,noise,1.0,Neural network,0.836,0.803
+216,noise,1.0,Ensemble,0.834,0.787
+216,noise,1.0,Genetic algorithm,0.836,0.785
+216,noise,1.0,Merit formula (no AI),0.756,0.775
+216,noise,1.0,Our hybrid,0.762,0.813
+217,clean,0.0,Symbolic rules,0.874,0.83
+217,clean,0.0,Neural network,0.922,0.84
+217,clean,0.0,Ensemble,0.932,0.84
+217,clean,0.0,Genetic algorithm,0.92,0.838
+217,clean,0.0,Merit formula (no AI),0.87,0.86
+217,clean,0.0,Our hybrid,0.876,0.91
+217,missing,0.1,Symbolic rules,0.87,0.826
+217,missing,0.1,Neural network,0.906,0.832
+217,missing,0.1,Ensemble,0.928,0.846
+217,missing,0.1,Genetic algorithm,0.912,0.834
+217,missing,0.1,Merit formula (no AI),0.848,0.842
+217,missing,0.1,Our hybrid,0.874,0.898
+217,missing,0.2,Symbolic rules,0.852,0.798
+217,missing,0.2,Neural network,0.892,0.82
+217,missing,0.2,Ensemble,0.918,0.828
+217,missing,0.2,Genetic algorithm,0.908,0.82
+217,missing,0.2,Merit formula (no AI),0.816,0.82
+217,missing,0.2,Our hybrid,0.868,0.884
+217,missing,0.3,Symbolic rules,0.858,0.806
+217,missing,0.3,Neural network,0.886,0.808
+217,missing,0.3,Ensemble,0.904,0.826
+217,missing,0.3,Genetic algorithm,0.906,0.812
+217,missing,0.3,Merit formula (no AI),0.82,0.832
+217,missing,0.3,Our hybrid,0.854,0.878
+217,missing,0.4,Symbolic rules,0.822,0.786
+217,missing,0.4,Neural network,0.838,0.798
+217,missing,0.4,Ensemble,0.876,0.808
+217,missing,0.4,Genetic algorithm,0.874,0.794
+217,missing,0.4,Merit formula (no AI),0.81,0.82
+217,missing,0.4,Our hybrid,0.844,0.868
+217,noise,0.25,Symbolic rules,0.868,0.818
+217,noise,0.25,Neural network,0.9,0.834
+217,noise,0.25,Ensemble,0.916,0.83
+217,noise,0.25,Genetic algorithm,0.902,0.836
+217,noise,0.25,Merit formula (no AI),0.86,0.858
+217,noise,0.25,Our hybrid,0.852,0.896
+217,noise,0.5,Symbolic rules,0.846,0.79
+217,noise,0.5,Neural network,0.894,0.826
+217,noise,0.5,Ensemble,0.9,0.826
+217,noise,0.5,Genetic algorithm,0.9,0.824
+217,noise,0.5,Merit formula (no AI),0.834,0.826
+217,noise,0.5,Our hybrid,0.854,0.862
+217,noise,0.75,Symbolic rules,0.804,0.774
+217,noise,0.75,Neural network,0.86,0.822
+217,noise,0.75,Ensemble,0.864,0.822
+217,noise,0.75,Genetic algorithm,0.868,0.816
+217,noise,0.75,Merit formula (no AI),0.794,0.804
+217,noise,0.75,Our hybrid,0.82,0.836
+217,noise,1.0,Symbolic rules,0.768,0.746
+217,noise,1.0,Neural network,0.838,0.808
+217,noise,1.0,Ensemble,0.834,0.8
+217,noise,1.0,Genetic algorithm,0.834,0.81
+217,noise,1.0,Merit formula (no AI),0.76,0.77
+217,noise,1.0,Our hybrid,0.786,0.802
+218,clean,0.0,Symbolic rules,0.866,0.819
+218,clean,0.0,Neural network,0.908,0.843
+218,clean,0.0,Ensemble,0.906,0.835
+218,clean,0.0,Genetic algorithm,0.912,0.829
+218,clean,0.0,Merit formula (no AI),0.842,0.849
+218,clean,0.0,Our hybrid,0.842,0.901
+218,missing,0.1,Symbolic rules,0.862,0.813
+218,missing,0.1,Neural network,0.892,0.825
+218,missing,0.1,Ensemble,0.904,0.835
+218,missing,0.1,Genetic algorithm,0.912,0.827
+218,missing,0.1,Merit formula (no AI),0.826,0.835
+218,missing,0.1,Our hybrid,0.834,0.891
+218,missing,0.2,Symbolic rules,0.852,0.793
+218,missing,0.2,Neural network,0.882,0.799
+218,missing,0.2,Ensemble,0.88,0.825
+218,missing,0.2,Genetic algorithm,0.89,0.803
+218,missing,0.2,Merit formula (no AI),0.808,0.827
+218,missing,0.2,Our hybrid,0.83,0.883
+218,missing,0.3,Symbolic rules,0.83,0.787
+218,missing,0.3,Neural network,0.86,0.793
+218,missing,0.3,Ensemble,0.892,0.819
+218,missing,0.3,Genetic algorithm,0.892,0.809
+218,missing,0.3,Merit formula (no AI),0.81,0.837
+218,missing,0.3,Our hybrid,0.824,0.885
+218,missing,0.4,Symbolic rules,0.82,0.785
+218,missing,0.4,Neural network,0.842,0.769
+218,missing,0.4,Ensemble,0.884,0.815
+218,missing,0.4,Genetic algorithm,0.868,0.799
+218,missing,0.4,Merit formula (no AI),0.802,0.819
+218,missing,0.4,Our hybrid,0.8,0.849
+218,noise,0.25,Symbolic rules,0.856,0.803
+218,noise,0.25,Neural network,0.902,0.829
+218,noise,0.25,Ensemble,0.898,0.835
+218,noise,0.25,Genetic algorithm,0.906,0.835
+218,noise,0.25,Merit formula (no AI),0.834,0.843
+218,noise,0.25,Our hybrid,0.844,0.889
+218,noise,0.5,Symbolic rules,0.84,0.787
+218,noise,0.5,Neural network,0.892,0.829
+218,noise,0.5,Ensemble,0.878,0.837
+218,noise,0.5,Genetic algorithm,0.882,0.831
+218,noise,0.5,Merit formula (no AI),0.808,0.817
+218,noise,0.5,Our hybrid,0.82,0.871
+218,noise,0.75,Symbolic rules,0.786,0.769
+218,noise,0.75,Neural network,0.85,0.815
+218,noise,0.75,Ensemble,0.848,0.829
+218,noise,0.75,Genetic algorithm,0.846,0.815
+218,noise,0.75,Merit formula (no AI),0.784,0.799
+218,noise,0.75,Our hybrid,0.782,0.843
+218,noise,1.0,Symbolic rules,0.782,0.741
+218,noise,1.0,Neural network,0.844,0.813
+218,noise,1.0,Ensemble,0.824,0.801
+218,noise,1.0,Genetic algorithm,0.836,0.799
+218,noise,1.0,Merit formula (no AI),0.736,0.771
+218,noise,1.0,Our hybrid,0.782,0.831
+219,clean,0.0,Symbolic rules,0.864,0.866
+219,clean,0.0,Neural network,0.916,0.834
+219,clean,0.0,Ensemble,0.91,0.85
+219,clean,0.0,Genetic algorithm,0.912,0.844
+219,clean,0.0,Merit formula (no AI),0.844,0.882
+219,clean,0.0,Our hybrid,0.832,0.904
+219,missing,0.1,Symbolic rules,0.846,0.848
+219,missing,0.1,Neural network,0.902,0.838
+219,missing,0.1,Ensemble,0.9,0.848
+219,missing,0.1,Genetic algorithm,0.9,0.838
+219,missing,0.1,Merit formula (no AI),0.816,0.85
+219,missing,0.1,Our hybrid,0.832,0.898
+219,missing,0.2,Symbolic rules,0.824,0.82
+219,missing,0.2,Neural network,0.888,0.818
+219,missing,0.2,Ensemble,0.896,0.848
+219,missing,0.2,Genetic algorithm,0.892,0.83
+219,missing,0.2,Merit formula (no AI),0.8,0.852
+219,missing,0.2,Our hybrid,0.826,0.916
+219,missing,0.3,Symbolic rules,0.818,0.802
+219,missing,0.3,Neural network,0.878,0.81
+219,missing,0.3,Ensemble,0.896,0.82
+219,missing,0.3,Genetic algorithm,0.878,0.808
+219,missing,0.3,Merit formula (no AI),0.808,0.848
+219,missing,0.3,Our hybrid,0.816,0.88
+219,missing,0.4,Symbolic rules,0.82,0.798
+219,missing,0.4,Neural network,0.852,0.78
+219,missing,0.4,Ensemble,0.882,0.802
+219,missing,0.4,Genetic algorithm,0.872,0.784
+219,missing,0.4,Merit formula (no AI),0.816,0.828
+219,missing,0.4,Our hybrid,0.818,0.864
+219,noise,0.25,Symbolic rules,0.85,0.844
+219,noise,0.25,Neural network,0.908,0.84
+219,noise,0.25,Ensemble,0.914,0.848
+219,noise,0.25,Genetic algorithm,0.906,0.848
+219,noise,0.25,Merit formula (no AI),0.834,0.878
+219,noise,0.25,Our hybrid,0.828,0.89
+219,noise,0.5,Symbolic rules,0.816,0.826
+219,noise,0.5,Neural network,0.894,0.83
+219,noise,0.5,Ensemble,0.89,0.838
+219,noise,0.5,Genetic algorithm,0.89,0.828
+219,noise,0.5,Merit formula (no AI),0.81,0.852
+219,noise,0.5,Our hybrid,0.812,0.884
+219,noise,0.75,Symbolic rules,0.776,0.792
+219,noise,0.75,Neural network,0.876,0.814
+219,noise,0.75,Ensemble,0.866,0.816
+219,noise,0.75,Genetic algorithm,0.856,0.816
+219,noise,0.75,Merit formula (no AI),0.79,0.79
+219,noise,0.75,Our hybrid,0.788,0.824
+219,noise,1.0,Symbolic rules,0.758,0.762
+219,noise,1.0,Neural network,0.826,0.806
+219,noise,1.0,Ensemble,0.828,0.8
+219,noise,1.0,Genetic algorithm,0.828,0.802
+219,noise,1.0,Merit formula (no AI),0.764,0.796
+219,noise,1.0,Our hybrid,0.774,0.812
+220,clean,0.0,Symbolic rules,0.87,0.857
+220,clean,0.0,Neural network,0.918,0.825
+220,clean,0.0,Ensemble,0.92,0.849
+220,clean,0.0,Genetic algorithm,0.928,0.841
+220,clean,0.0,Merit formula (no AI),0.852,0.865
+220,clean,0.0,Our hybrid,0.838,0.917
+220,missing,0.1,Symbolic rules,0.856,0.845
+220,missing,0.1,Neural network,0.908,0.831
+220,missing,0.1,Ensemble,0.916,0.841
+220,missing,0.1,Genetic algorithm,0.92,0.831
+220,missing,0.1,Merit formula (no AI),0.85,0.853
+220,missing,0.1,Our hybrid,0.832,0.909
+220,missing,0.2,Symbolic rules,0.838,0.823
+220,missing,0.2,Neural network,0.896,0.801
+220,missing,0.2,Ensemble,0.908,0.831
+220,missing,0.2,Genetic algorithm,0.908,0.817
+220,missing,0.2,Merit formula (no AI),0.826,0.855
+220,missing,0.2,Our hybrid,0.824,0.905
+220,missing,0.3,Symbolic rules,0.802,0.781
+220,missing,0.3,Neural network,0.862,0.787
+220,missing,0.3,Ensemble,0.888,0.821
+220,missing,0.3,Genetic algorithm,0.878,0.805
+220,missing,0.3,Merit formula (no AI),0.824,0.849
+220,missing,0.3,Our hybrid,0.834,0.901
+220,missing,0.4,Symbolic rules,0.79,0.769
+220,missing,0.4,Neural network,0.856,0.781
+220,missing,0.4,Ensemble,0.89,0.811
+220,missing,0.4,Genetic algorithm,0.88,0.797
+220,missing,0.4,Merit formula (no AI),0.828,0.847
+220,missing,0.4,Our hybrid,0.82,0.879
+220,noise,0.25,Symbolic rules,0.87,0.843
+220,noise,0.25,Neural network,0.902,0.823
+220,noise,0.25,Ensemble,0.916,0.839
+220,noise,0.25,Genetic algorithm,0.92,0.833
+220,noise,0.25,Merit formula (no AI),0.85,0.869
+220,noise,0.25,Our hybrid,0.826,0.913
+220,noise,0.5,Symbolic rules,0.842,0.819
+220,noise,0.5,Neural network,0.894,0.813
+220,noise,0.5,Ensemble,0.892,0.829
+220,noise,0.5,Genetic algorithm,0.894,0.819
+220,noise,0.5,Merit formula (no AI),0.818,0.823
+220,noise,0.5,Our hybrid,0.82,0.877
+220,noise,0.75,Symbolic rules,0.8,0.789
+220,noise,0.75,Neural network,0.866,0.809
+220,noise,0.75,Ensemble,0.854,0.795
+220,noise,0.75,Genetic algorithm,0.862,0.803
+220,noise,0.75,Merit formula (no AI),0.804,0.801
+220,noise,0.75,Our hybrid,0.778,0.839
+220,noise,1.0,Symbolic rules,0.756,0.777
+220,noise,1.0,Neural network,0.846,0.809
+220,noise,1.0,Ensemble,0.828,0.805
+220,noise,1.0,Genetic algorithm,0.826,0.793
+220,noise,1.0,Merit formula (no AI),0.762,0.797
+220,noise,1.0,Our hybrid,0.756,0.823

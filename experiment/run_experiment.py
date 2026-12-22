@@ -1,155 +1,130 @@
-"""CEP Phase 1: compare four AI approaches on synthetic admission data,
-then show what fairness safeguards cost and gain.
+"""CEP experiment, version 2.
 
-Run:  .venv\\Scripts\\python -I experiment\\run_experiment.py
-Writes tables to experiment/results/ and charts to experiment/results/figures/.
+Compares four AI approaches, a no-AI merit formula and our hybrid on synthetic applicants.
+Every model fills exactly the same number of seats, and every result is an average over
+20 separately generated datasets.
+
+The design was developed on datasets 1-19 and 42. A first check on datasets 101-120 went well, but
+sensitivity.py then showed that the search could drop the marks to reach its fairness target. The three
+marks were made permanent, and everything reported comes from datasets 201-220, which were generated
+only after that last change.
+
+Run:  .venv\\Scripts\\python experiment\\run_experiment.py
+Writes per-dataset CSVs, averages and worked examples to experiment/results/.
 """
 import json
+import os
 import time
 import warnings
 from pathlib import Path
 
-import matplotlib
+for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(v, "1")          # one thread per process: 20 datasets run side by side
+warnings.filterwarnings("ignore")
+os.environ["PYTHONWARNINGS"] = "ignore"
 
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from joblib import Parallel, delayed
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier, VotingClassifier
-from sklearn.exceptions import ConvergenceWarning
-from sklearn.impute import SimpleImputer
-from sklearn.inspection import permutation_importance
+from sklearn.experimental import enable_iterative_imputer  # noqa: F401
+from sklearn.impute import IterativeImputer, SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, average_precision_score, f1_score, precision_score, recall_score
-from sklearn.model_selection import train_test_split
+from sklearn.metrics import average_precision_score
+from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier, export_text
 
-from data import FEATURES, SENSITIVE, make_applicants
-from fairness import fairness_report, max_selection_gap, selection_gaps
-from ga import run_ga
+from cleaning import add_mistakes, clean
+from data import ADMIT_RATE, FEATURES, SCHOLARSHIP_RATE, SENSITIVE, make_applicants
+from fairness import fairness_report, group_ratio, max_selection_gap
+from ga import exhaustive, hill_climb, run_ga
+from rules import KB, backward_chain, facts_for, forward_chain, known_fail
+from scholarship import award
 
-warnings.filterwarnings("ignore", category=ConvergenceWarning)
-
-SEED = 42
-LAMBDA = 1.0                      # weight of the fairness penalty in the final design
-LAMBDAS = [0, 0.25, 0.5, 1, 2, 4]  # sweep for the trade-off curve
-CAPACITY = (0.30, 0.40)           # seats are fixed: a tuned model must admit 30-40% of applicants
-HERE = Path(__file__).parent
-OUT = HERE / "results"
-FIG = OUT / "figures"
+SEEDS = list(range(201, 221))
+MAIN = 201                                  # dataset used for the worked examples only
+LAMBDAS = [0, 0.25, 0.5, 1, 2, 4]
+PROXY_LIMIT = 0.10                          # fixed before looking at any result
+FIELD_COST = 0.003                          # a field must add 0.3 points of agreement to be worth using
+RATIO_LINE = 0.80                           # four-fifths rule
+DEV_TARGET = 0.85                           # what the search aims for, to leave room for yearly variation
+SHARES = [0, 0.05, 0.10, 0.15]              # share of seats that may be context seats (policy cap: 15%)
+OUT = Path(__file__).parent / "results"
 ALLOWED = [f for f in FEATURES if f not in SENSITIVE]
-NUMERIC = ["matric_pct", "hssc_pct", "entry_test", "essay_score", "english_score",
-           "reference_score", "extracurricular", "volunteer_hours"]
-
-# Chart styling (reference palette, light mode).
-INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
-C = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"]
-GRAY = "#8c8c8c"
-plt.rcParams.update({
-    "font.size": 10, "axes.edgecolor": GRID, "axes.labelcolor": INK2, "xtick.color": INK2,
-    "ytick.color": INK2, "axes.titlecolor": INK, "axes.titlesize": 11, "axes.titleweight": "bold",
-    "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": GRID,
-    "grid.linewidth": 0.8, "axes.axisbelow": True, "legend.frameon": False, "savefig.dpi": 200, "savefig.bbox": "tight",
-})
+MARKS = ["matric_pct", "hssc_pct", "entry_test"]
+NUMERIC = MARKS + ["essay_score", "english_score", "reference_score", "extracurricular", "volunteer_hours"]
+MERIT = {"entry_test": 0.75, "hssc_pct": 0.15, "matric_pct": 0.10}   # NUST's published merit formula
 
 
 # ---------------------------------------------------------------- models
-def imputer():
-    # Median fill plus a 0/1 "was missing" column, so missingness itself is visible to the model.
-    return SimpleImputer(strategy="median", add_indicator=True)
+def fill_seats(score, seats, blocked=None):
+    """Admit the top applicants by score until the seats run out."""
+    s = np.asarray(score, float).copy()
+    if blocked is not None:
+        s[blocked] = -np.inf
+    out = np.zeros(len(s), int)
+    out[np.argsort(-s, kind="stable")[:seats]] = 1
+    return out
 
 
-def make_rules(cw=None):
-    return make_pipeline(imputer(), DecisionTreeClassifier(max_depth=4, min_samples_leaf=40,
-                                                           class_weight=cw, random_state=SEED))
+def is_context(df):
+    """Applicants who may fill a context seat: low-income home or rural area."""
+    return (df["income_band"].eq(0) | df["rural"].eq(1)).to_numpy()
 
 
-def make_mlp():
-    return make_pipeline(imputer(), StandardScaler(),
-                         MLPClassifier(hidden_layer_sizes=(32, 16), early_stopping=True,
-                                       max_iter=600, random_state=SEED))
+def fill_with_context(score, seats, share, context, blocked=None):
+    """Open seats go to the top scores. The last few seats ('share') go to the best-scoring
+    applicants still waiting who come from a low-income home or a rural area.
+    The score itself never changes. Returns 0 = no, 1 = open seat, 2 = context seat."""
+    s = np.asarray(score, float).copy()
+    if blocked is not None:
+        s[blocked] = -np.inf
+    k = int(round(share * seats))
+    out = fill_seats(s, seats - k)
+    wait = np.where(context & (out == 0), s, -np.inf)
+    out[np.argsort(-wait, kind="stable")[:k]] = 2
+    return out
 
 
-def make_lr(cw=None):
-    return make_pipeline(imputer(), StandardScaler(), LogisticRegression(max_iter=2000, class_weight=cw))
+def base_model(kind, seed, cw=None, indicator=True):
+    imp = SimpleImputer(strategy="median", add_indicator=indicator)
+    if kind == "tree":
+        return make_pipeline(imp, DecisionTreeClassifier(max_depth=4, min_samples_leaf=40, class_weight=cw, random_state=seed))
+    if kind == "mlp":
+        return make_pipeline(imp, StandardScaler(), MLPClassifier((32, 16), early_stopping=True, max_iter=600, random_state=seed))
+    if kind == "logit":
+        return make_pipeline(imp, StandardScaler(), LogisticRegression(max_iter=2000, class_weight=cw))
+    return make_pipeline(imp, StandardScaler(), VotingClassifier([
+        ("boosting", HistGradientBoostingClassifier(max_iter=200, learning_rate=0.05, class_weight=cw, random_state=seed)),
+        ("forest", RandomForestClassifier(300, min_samples_leaf=5, class_weight=cw, random_state=seed)),
+        ("logistic", LogisticRegression(max_iter=2000, class_weight=cw))], voting="soft"))
 
 
-def make_ensemble(cw=None):
-    vote = VotingClassifier([
-        ("boosting", HistGradientBoostingClassifier(max_iter=200, learning_rate=0.05,
-                                                    class_weight=cw, random_state=SEED)),
-        ("forest", RandomForestClassifier(n_estimators=300, min_samples_leaf=5, class_weight=cw,
-                                          n_jobs=-1, random_state=SEED)),
-        ("logistic", LogisticRegression(max_iter=2000, class_weight=cw)),
-    ], voting="soft")
-    return make_pipeline(imputer(), StandardScaler(), vote)
-
-
-def passes_gate(df):
-    """Hand-written eligibility rules. A missing value never fails the gate:
-    the case is sent to a human instead."""
-    fail = (df["hssc_pct"] < 50) | (df["entry_test"] < 33)
-    return ~fail.to_numpy()
-
-
-class Model:
-    def __init__(self, name, pipe, features, threshold=0.5, gate=False):
-        self.name, self.pipe, self.features = name, pipe, list(features)
-        self.threshold, self.gate, self.train_s = threshold, gate, 0.0
-
-    def fit(self, df, y, w=None):
-        t0 = time.perf_counter()
-        kw = {} if w is None else {f"{self.pipe.steps[-1][0]}__sample_weight": w}
-        self.pipe.fit(df[self.features], y, **kw)
-        self.train_s = time.perf_counter() - t0
-        return self
-
-    def proba(self, df):
-        return self.pipe.predict_proba(df[self.features])[:, 1]
-
-    def predict(self, df):
-        pred = self.proba(df) >= self.threshold
-        if self.gate:
-            pred &= passes_gate(df)
-        return pred.astype(int)
-
-    def size(self):
-        est = self.pipe[-1]
-        if isinstance(est, DecisionTreeClassifier):
-            return f"{est.get_n_leaves()} IF-THEN rules"
-        if isinstance(est, MLPClassifier):
-            n = sum(w.size for w in est.coefs_) + sum(b.size for b in est.intercepts_)
-            return f"{n:,} weights"
-        if isinstance(est, LogisticRegression):
-            return f"{est.coef_.size} weights"
-        if isinstance(est, VotingClassifier):
-            gb, rf = est.named_estimators_["boosting"], est.named_estimators_["forest"]
-            return f"{gb.n_iter_ + len(rf.estimators_)} trees + 1 linear model"
-        return "?"
-
-
-def evaluate(m, df, target="admitted"):
-    pred = m.predict(df)
-    r = {"model": m.name,
-         "accuracy_vs_past": accuracy_score(df[target], pred),
-         "f1_vs_past": f1_score(df[target], pred),
-         "accuracy_vs_true": accuracy_score(df["truly_qualified"], pred),
-         "admit_rate": pred.mean()}
-    r.update(fairness_report(pred, df))
-    r["train_seconds"] = m.train_s
-    r["size"] = m.size()
-    return r
+def fast_logit(A, y, w=None):
+    """Logistic regression by Newton's method: same model as scikit-learn's default (L2, C = 1),
+    but quick enough to refit thousands of times inside the search. Returns weights, intercept."""
+    X = np.c_[A, np.ones(len(A))]
+    w = np.ones(len(A)) if w is None else w
+    pen = np.ones(X.shape[1])
+    pen[-1] = 0
+    b = np.zeros(X.shape[1])
+    for _ in range(30):
+        p = 1 / (1 + np.exp(-X @ b))
+        grad = X.T @ (w * (p - y)) + pen * b
+        step = np.linalg.solve((X * (w * p * (1 - p))[:, None]).T @ X + np.diag(pen), grad)
+        b -= step
+        if np.abs(step).max() < 1e-7:
+            break
+    return b[:-1], b[-1]
 
 
 def reweigh(df, y):
-    """Kamiran & Calders reweighing: weight = P(group) P(label) / P(group, label),
-    so each (group, label) pair counts as if group and label were independent."""
-    g = df["income_band"].eq(0).astype(int).to_numpy() * 2 + df["rural"].to_numpy()
-    y = np.asarray(y)
-    w = np.empty(len(y))
+    """Kamiran & Calders: weight = P(group) P(outcome) / P(group, outcome)."""
+    g = df["income_band"].eq(0).to_numpy() * 2 + df["rural"].to_numpy()
+    y, w = np.asarray(y), np.ones(len(df))
     for gv in np.unique(g):
         for yv in (0, 1):
             m = (g == gv) & (y == yv)
@@ -158,68 +133,150 @@ def reweigh(df, y):
     return w
 
 
-def lr_fitness(train, val, candidates, lam, target="admitted", metric="accuracy", cw=None):
-    """Fitness for the GA. Logistic regression is refitted for each new feature
-    subset (cached), the threshold gene is applied on validation data."""
-    cache, ytr, yv = {}, train[target].to_numpy(), val[target].to_numpy()
-
-    def probs(mask):
-        if mask not in cache:
-            feats = [f for f, b in zip(candidates, mask) if b]
-            cache[mask] = make_lr(cw).fit(train[feats], ytr).predict_proba(val[feats])[:, 1]
-        return cache[mask]
-
-    def fitness(mask, t):
-        pred = (probs(mask) >= t).astype(int)
-        if target == "admitted" and not CAPACITY[0] <= pred.mean() <= CAPACITY[1]:
-            return -1.0  # breaks the seat limit
-        base = accuracy_score(yv, pred) if metric == "accuracy" else f1_score(yv, pred, zero_division=0)
-        return base - lam * max_selection_gap(pred, val) if lam else base
-
-    return fitness
-
-
-def tune_threshold(p, df, y, lam=0.0, gate=None, metric="accuracy"):
-    best, best_t = -np.inf, 0.5
-    for t in np.arange(0.05, 0.951, 0.01):
-        pred = p >= t
-        if gate is not None:
-            pred &= gate
-        pred = pred.astype(int)
-        if metric == "accuracy" and not CAPACITY[0] <= pred.mean() <= CAPACITY[1]:
+def proxy_table(dev):
+    """How much does each non-mark field reveal about income or region beyond the marks?
+    Partial correlation: correlate what is left of both after removing the effect of the three marks."""
+    X = np.c_[np.ones(len(dev)), dev[MARKS].fillna(dev[MARKS].median())]
+    left = lambda v: v - X @ np.linalg.lstsq(X, v, rcond=None)[0]
+    low, rural = left(dev["income_band"].eq(0).to_numpy(float)), left(dev["rural"].to_numpy(float))
+    rows = []
+    for f in ALLOWED:
+        if f in MARKS:
             continue
-        s = accuracy_score(y, pred) if metric == "accuracy" else f1_score(y, pred, zero_division=0)
-        if lam:
-            s -= lam * max_selection_gap(pred, df)
-        if s > best:
-            best, best_t = s, round(float(t), 2)
-    return best_t
+        v = left(dev[f].fillna(dev[f].median()).to_numpy(float))
+        a, b = np.corrcoef(v, low)[0, 1], np.corrcoef(v, rural)[0, 1]
+        rows.append({"field": f, "income": a, "region": b, "proxy": max(abs(a), abs(b)) > PROXY_LIMIT})
+    return pd.DataFrame(rows)
 
 
-def build_hybrid(train, val, lam, seed=SEED):
-    """Rules gate + GA (fairness-aware) feature selection + reweighed ensemble
-    + fairness-aware threshold. Sensitive attributes are never candidates."""
-    ytr = train["admitted"]
-    t0 = time.perf_counter()
-    bits, _, _, history = run_ga(len(ALLOWED), lr_fitness(train, val, ALLOWED, lam), seed=seed)
-    feats = [f for f, b in zip(ALLOWED, bits) if b]
-    ga_s = time.perf_counter() - t0
-    m = Model("Hybrid", make_ensemble(), feats, gate=True).fit(train, ytr, reweigh(train, ytr))
-    m.threshold = tune_threshold(m.proba(val), val, val["admitted"], lam, passes_gate(val))
-    m.train_s += ga_s
-    return m, history
+class Folds:
+    """Out-of-fold logistic scores for any set of fields, cached. Used by all searches."""
+
+    def __init__(self, dev, seed, weighted):
+        self.dev, self.weighted, self.cache, self.done = dev, weighted, {}, {}
+        self.context, self.blocked = is_context(dev), known_fail(dev)
+        self.y = dev["admitted"].to_numpy()
+        self.seats = int(round(ADMIT_RATE * len(dev)))
+        self.parts = []
+        for tr, va in StratifiedKFold(4, shuffle=True, random_state=seed).split(dev, self.y):
+            sc = make_pipeline(SimpleImputer(strategy="median"), StandardScaler())
+            A = sc.fit_transform(dev.iloc[tr][FEATURES])
+            self.parts.append((tr, va, A, sc.transform(dev.iloc[va][FEATURES]),
+                               reweigh(dev.iloc[tr], self.y[tr]) if weighted else None))
+
+    def scores(self, fields):
+        key = frozenset(fields)
+        if key not in self.cache:
+            cols = [FEATURES.index(f) for f in sorted(key)]
+            s, backwards = np.empty(len(self.dev)), False
+            for tr, va, A, B, w in self.parts:
+                coef, b0 = fast_logit(A[:, cols], self.y[tr], w)
+                s[va] = B[:, cols] @ coef + b0
+                backwards |= any(c < 0 and f not in SENSITIVE for c, f in zip(coef, sorted(key)))
+            self.cache[key] = (s, backwards)
+        return self.cache[key]
+
+    def result(self, fields, share=0.0):
+        key = (frozenset(fields), share)
+        if key not in self.done:
+            pred = (fill_with_context(self.scores(fields)[0], self.seats, share, self.context, self.blocked) > 0).astype(int)
+            self.done[key] = (pred == self.y).mean(), max_selection_gap(pred, self.dev), fairness_report(pred, self.dev)["min_ratio"]
+        return self.done[key]
+
+    def plain_fitness(self, candidates):
+        """Accuracy only: how a team would normally use a GA."""
+        def f(bits):
+            chosen = [c for c, b in zip(candidates, bits) if b]
+            return self.result(chosen)[0] - 1e-4 * len(chosen)
+        return f
+
+    def design_fitness(self, candidates, fixed=()):
+        """Agreement, but only for designs that meet the fairness target and can be explained.
+        The last two genes choose the share of context seats. 'fixed' fields are always in: the search
+        must not buy fairness by ignoring the marks."""
+        def f(bits):
+            chosen = [*fixed, *(c for c, b in zip(candidates, bits) if b)]
+            if not chosen or self.scores(chosen)[1]:
+                return -1.0                      # a better value would lower the score: cannot be explained
+            agree, _, ratio = self.result(chosen, SHARES[2 * bits[-2] + bits[-1]])
+            return agree - 5 * max(0.0, DEV_TARGET - ratio) - FIELD_COST * len(chosen)
+        return f
+
+    def weighted_fitness(self, candidates, lam, fixed=()):
+        """The usual alternative: agreement minus lambda times the gap. Kept for the discussion only."""
+        def f(bits):
+            chosen = [*fixed, *(c for c, b in zip(candidates, bits) if b)]
+            if not chosen or self.scores(chosen)[1]:
+                return -1.0
+            agree, gap, _ = self.result(chosen)
+            return agree - lam * gap - FIELD_COST * len(chosen)
+        return f
 
 
-# ---------------------------------------------------------------- helpers
-def md_table(df, cols, fmt):
-    head = "| " + " | ".join(cols.values()) + " |\n|" + "---|" * len(cols) + "\n"
-    rows = ""
-    for _, r in df.iterrows():
-        rows += "| " + " | ".join(fmt.get(c, "{}").format(r[c]) for c in cols) + " |\n"
-    return head + rows
+class Hybrid:
+    """Rules + proxy check + GA (fields and context share) + logistic regression, with switches for the ablation."""
+
+    def __init__(self, dev, folds, seed=0, hide_sensitive=True, proxy_check=True, use_ga=True, weighted=True, gate=True, context=True, keep_marks=True, lam=None):
+        cand = ALLOWED if hide_sensitive else FEATURES
+        if proxy_check:
+            px = proxy_table(dev)
+            cand = [c for c in cand if c not in set(px.loc[px["proxy"], "field"])]
+        fixed = MARKS if keep_marks else []
+        cand = [c for c in cand if c not in fixed]
+        self.fixed, self.candidates, self.gate, self.history = fixed, cand, gate, None
+        self.share = 0.0
+        if use_ga and lam is None and context:
+            bits, self.fit, self.history = run_ga(len(cand) + 2, folds[weighted].design_fitness(cand, fixed), seed=seed)
+            self.fields, self.share = [*fixed, *(c for c, b in zip(cand, bits) if b)], SHARES[2 * bits[-2] + bits[-1]]
+        elif use_ga:
+            bits, self.fit, self.history = run_ga(len(cand), folds[weighted].weighted_fitness(cand, lam or 0, fixed), seed=seed)
+            self.fields = [*fixed, *(c for c, b in zip(cand, bits) if b)]
+        else:
+            self.fields, self.share = [*fixed, *cand], SHARES[-1] if context else 0.0
+        self.fit_ranker(dev, weighted)
+
+    def fit_ranker(self, dev, weighted):
+        # A missing mark is estimated from the applicant's other marks. It is only a provisional
+        # score: every such case also goes to a person.
+        self.cols = MARKS + [f for f in self.fields if f not in MARKS]
+        self.imp = IterativeImputer(random_state=0, max_iter=10).fit(dev[self.cols])
+        X = self.matrix(dev)
+        self.mu, self.sd = X.mean(0), X.std(0)
+        y = dev["admitted"].to_numpy()
+        self.lr = LogisticRegression(max_iter=2000).fit((X - self.mu) / self.sd, y, reweigh(dev, y) if weighted else None)
+
+    def matrix(self, df):
+        return self.imp.transform(df[self.cols])[:, [self.cols.index(f) for f in self.fields]]
+
+    def score(self, df):
+        return self.lr.decision_function((self.matrix(df) - self.mu) / self.sd)
+
+    def points(self):
+        """Score change for one extra mark (or unit) in each field."""
+        return dict(zip(self.fields, self.lr.coef_[0] / self.sd))
+
+    def admit(self, df, seats):
+        return (self.seat_type(df, seats) > 0).astype(int)
+
+    def seat_type(self, df, seats):
+        return fill_with_context(self.score(df), seats, self.share, is_context(df), known_fail(df) if self.gate else None)
 
 
-def corrupt(df, missing=0.0, noise=0.0, rng=None):
+def merit_score(df, ref):
+    v = df[MARKS].fillna(ref[MARKS].median())
+    return sum(w * v[c] for c, w in MERIT.items()).to_numpy()
+
+
+# ---------------------------------------------------------------- measures
+def measure(pred, df):
+    r = {"agree_past": (pred == df["admitted"]).mean(), "acc_true": (pred == df["truly_qualified"]).mean(),
+         "admit_rate": np.mean(pred)}
+    r.update(fairness_report(pred, df))
+    r["ratio_disability"] = group_ratio(pred, df["disability"].eq(1).to_numpy())
+    return r
+
+
+def corrupt(df, missing, noise, rng):
     d = df.copy()
     for c in NUMERIC:
         if noise:
@@ -229,390 +286,237 @@ def corrupt(df, missing=0.0, noise=0.0, rng=None):
     return d
 
 
+# ---------------------------------------------------------------- one dataset
+def prepare(seed):
+    rng = np.random.default_rng(10_000 + seed)
+    original = make_applicants(seed=seed)
+    raw, wrong = add_mistakes(original, rng)
+    df, n_dup = clean(raw)
+    dev, test = train_test_split(df, test_size=0.2, stratify=df["admitted"], random_state=seed)
+    return original, raw, wrong, df, n_dup, dev.reset_index(drop=True), test.reset_index(drop=True)
+
+
+def run_one(seed):
+    original, raw, wrong, df, n_dup, dev, test = prepare(seed)
+    y, seats = dev["admitted"], int(round(ADMIT_RATE * len(test)))
+    folds = {True: Folds(dev, seed, True), False: Folds(dev, seed, False)}
+    R = {k: [] for k in ("models", "ablation", "sweep", "search", "robust", "scholar_past", "scholar_ours", "moves", "context", "review", "clean", "proxy")}
+    add = lambda t, **kw: R[t].append({"seed": seed, **kw})
+
+    # A. Four approaches as first built: all fields, accuracy only. Plus two reference points.
+    models, secs = {}, {}
+    for name, kind in (("Symbolic rules", "tree"), ("Neural network", "mlp"), ("Ensemble", "ens")):
+        t0 = time.perf_counter()
+        m = base_model(kind, seed).fit(dev[FEATURES], y)
+        secs[name] = time.perf_counter() - t0
+        models[name] = lambda d, m=m: m.predict_proba(d[FEATURES])[:, 1]
+        if name == "Symbolic rules":
+            tree = m
+    t0 = time.perf_counter()
+    bits, _, _ = run_ga(len(FEATURES), folds[False].plain_fitness(FEATURES), seed=seed)
+    ga_fields = [f for f, b in zip(FEATURES, bits) if b]
+    gm = base_model("logit", seed).fit(dev[ga_fields], y)
+    secs["Genetic algorithm"] = time.perf_counter() - t0
+    models["Genetic algorithm"] = lambda d: gm.predict_proba(d[ga_fields])[:, 1]
+    models["Merit formula (no AI)"] = lambda d: merit_score(d, dev)
+    preds = {n: fill_seats(f(test), seats, known_fail(test) if "formula" in n else None) for n, f in models.items()}
+
+    t0 = time.perf_counter()
+    hy = Hybrid(dev, folds, seed)
+    secs["Our hybrid"] = time.perf_counter() - t0
+    seat = hy.seat_type(test, seats)
+    preds["Our hybrid"] = (seat > 0).astype(int)
+    preds["Merit formula + context seats (no AI)"] = (fill_with_context(models["Merit formula (no AI)"](test), seats, hy.share,
+                                                                        is_context(test), known_fail(test)) > 0).astype(int)
+    preds["Past decisions"] = test["admitted"].to_numpy()
+    for n, p in preds.items():
+        add("models", model=n, seconds=secs.get(n, 0.0), **measure(p, test))
+
+    # Same fields, same weights, different ranker: is a complex model worth it?
+    w = reweigh(dev, y)
+    for n, kind in (("Tree", "tree"), ("Neural network", "mlp"), ("Ensemble", "ens")):
+        m = base_model(kind, seed, indicator=False)
+        kw = {} if kind == "mlp" else {m.steps[-1][0] + "__sample_weight": w}
+        m.fit(dev[hy.fields], y, **kw)
+        add("models", model=f"{n} on our fields", seconds=0.0,
+            **measure((fill_with_context(m.predict_proba(test[hy.fields])[:, 1], seats, hy.share, is_context(test), known_fail(test)) > 0).astype(int), test))
+
+    # B. Ablation: take one safeguard away at a time.
+    full = measure(preds["Our hybrid"], test)
+    add("ablation", version="Full design", changed=0, **full)
+    for n, kw in (("Sensitive fields allowed", dict(hide_sensitive=False)), ("No proxy check", dict(proxy_check=False)),
+                  ("No GA (every field that passed, largest share)", dict(use_ga=False)), ("No context seats", dict(context=False)),
+                  ("No reweighing", dict(weighted=False)), ("No eligibility rule", dict(gate=False)),
+                  ("No safeguard at all", dict(hide_sensitive=False, proxy_check=False, context=False, weighted=False, gate=False, keep_marks=False))):
+        p = Hybrid(dev, folds, **{"seed": seed, **kw}).admit(test, seats)
+        add("ablation", version=n, changed=int((p != preds["Our hybrid"]).sum()), **measure(p, test))
+
+    # What happens if fairness is bought with a penalty weight instead of context seats.
+    for x in LAMBDAS:
+        h = Hybrid(dev, folds, seed, lam=x, keep_marks=False)
+        add("sweep", lam=x, n_fields=len(h.fields), marks_used=len(set(h.fields) & set(MARKS)), **measure(h.admit(test, seats), test))
+    # And how the result moves with the share of context seats, our fields unchanged.
+    for x in SHARES + [0.20]:
+        p = (fill_with_context(hy.score(test), seats, x, is_context(test), known_fail(test)) > 0).astype(int)
+        add("sweep", share=x, **measure(p, test))
+    # Did the GA find the best design there is? Small enough here to check every possibility.
+    fn, n = folds[True].design_fitness(hy.candidates, hy.fixed), len(hy.candidates) + 2
+    top = exhaustive(n, fn)
+    add("search", n_candidates=len(hy.candidates), candidates=" ".join(hy.candidates), fields=" ".join(hy.fields), share=hy.share,
+        dev_ratio=folds[True].result(hy.fields, hy.share)[2], designs=2 ** n - 1, ga_is_best=abs(hy.fit - top) < 1e-9,
+        hill_is_best=abs(hill_climb(n, fn, seed)[1] - top) < 1e-9)
+
+    # C. Who gained and who lost a place, compared with the ensemble.
+    low, rural = test["income_band"].eq(0).to_numpy(), test["rural"].eq(1).to_numpy()
+    q, dis = test["truly_qualified"].eq(1).to_numpy(), low | rural
+    old, new = preds["Ensemble"] == 1, preds["Our hybrid"] == 1
+    for what, m in (("gained", new & ~old), ("lost", old & ~new)):
+        for grp, g in (("low-income or rural", dis), ("others", ~dis)):
+            add("moves", move=what, group=grp, qualified=int((m & g & q).sum()), not_qualified=int((m & g & ~q).sum()))
+
+    # Context seats: who got them, and who would have had the seat otherwise.
+    plain = fill_seats(hy.score(test), seats, known_fail(test)) == 1
+    add("context", share=hy.share, seats=int((seat == 2).sum()), changed=int((new & ~plain).sum()), in_qualified=int((new & ~plain & q).sum()),
+        out_qualified=int((plain & ~new & q).sum()), points_below=float((np.sort(hy.score(test)[plain])[0] - hy.score(test)[new].min()) / hy.points().get("hssc_pct", np.nan)))
+
+    # D. Human review load.
+    s = hy.score(test)
+    cut = np.sort(s[seat == 1])[0]            # last open seat
+    rank = np.empty(len(s), int)
+    rank[np.argsort(-s)] = np.arange(len(s))
+    used = list(dict.fromkeys(MARKS + hy.fields))
+    miss = test[used].isna().any(axis=1).to_numpy()
+    near = np.abs(rank - seats) < 0.05 * len(s)
+    odd = test["inconsistent"].to_numpy()
+    ctx = seat == 2
+    fullrev = miss | near | odd | ctx
+    sample = np.zeros(len(s), bool)
+    rest = np.flatnonzero(~fullrev)
+    sample[np.random.default_rng(seed).choice(rest, int(round(0.1 * len(rest))), replace=False)] = True
+    a, b = fullrev | sample, ~new & ~(fullrev | sample)
+    add("review", missing=miss.mean(), near=near.mean(), inconsistent=odd.mean(), context=ctx.mean(), flagged=fullrev.mean(), sample=sample.mean(),
+        full_review=a.mean(), rejection_check=b.mean(), signoff=(~a & ~b).mean(), rule_fail=known_fail(test).mean(),
+        flagged_disadv=fullrev[dis].mean(), flagged_others=fullrev[~dis].mean(),
+        hours_per_1000=(a.mean() * 15 + b.mean() * 3 + (~a & ~b).mean() * 1) * 1000 / 60)
+
+    # E. Robustness: damage the test data and see how much agreement is lost.
+    rng = np.random.default_rng(seed)
+    everyone = {**models, "Our hybrid": hy.score}
+    for kind, lv in [("clean", 0)] + [("missing", x) for x in (0.1, 0.2, 0.3, 0.4)] + [("noise", x) for x in (0.25, 0.5, 0.75, 1.0)]:
+        d = corrupt(test, lv if kind == "missing" else 0, lv if kind == "noise" else 0, rng)
+        for n, f in everyone.items():
+            block = known_fail(d) if n in ("Our hybrid", "Merit formula (no AI)") else None
+            p = (fill_with_context(f(d), seats, hy.share if n == "Our hybrid" else 0, is_context(d), block) > 0).astype(int)
+            add("robust", kind=kind, level=lv, model=n, agree_past=(p == test["admitted"]).mean(), acc_true=(p == test["truly_qualified"]).mean())
+
+    # F. Scholarships. First: can each approach predict the rare past awards?
+    ys, k = dev["scholarship"], int(round(SCHOLARSHIP_RATE * len(test)))
+    s_scores = {}
+    for n, kind, cw in (("Symbolic rules", "tree", "balanced"), ("Neural network", "mlp", None), ("Genetic algorithm", "logit", "balanced"),
+                        ("Ensemble", "ens", "balanced"), ("Ensemble, no class weights", "ens", None)):
+        cols = ga_fields if n == "Genetic algorithm" else FEATURES
+        p = base_model(kind, seed, cw).fit(dev[cols], ys).predict_proba(test[cols])[:, 1]
+        top, s_scores[n] = fill_seats(p, k), p
+        add("scholar_past", model=n, pr_auc=average_precision_score(test["scholarship"], p), hit_rate=test["scholarship"][top == 1].mean(),
+            recall_at_half=((p >= 0.5) & (test["scholarship"] == 1)).sum() / test["scholarship"].sum())
+    # Second: our two-fund rules, compared with past awards and with copying them.
+    truly_low = (test["true_income_k"] <= 60).to_numpy()
+    ours = award(test, new, s, k, "true_income_k")           # every missing income has been proved
+    strict = award(test, new, s, k)                          # a missing income counts as "no"
+    for n, aw in (("Past awards", test["scholarship"].to_numpy()), ("Copying the past (ensemble)", fill_seats(s_scores["Ensemble"], k)),
+                  ("Our two-fund rules", (ours > 0).astype(int)), ("Ours, if missing income = refusal", (strict > 0).astype(int))):
+        g = aw == 1
+        add("scholar_ours", system=n, awards=int(g.sum()), qualified=q[g].mean(), low_income=truly_low[g].mean(), rural=rural[g].mean(),
+            ratio_rural=group_ratio(aw, rural), ratio_gender=group_ratio(aw, test["female"].eq(1).to_numpy()),
+            both=(q & truly_low)[g].mean(), not_admitted=int((g & ~new).sum()))
+    add("scholar_ours", system="__income", awards=int((new & truly_low).sum()), qualified=float((ours == 1).sum()),
+        low_income=float((new & truly_low & test["monthly_income_k"].isna().to_numpy()).sum()), rural=float(((ours == 1) & (strict == 0)).sum()))
+
+    # G. Cleaning: how many planted mistakes were caught?
+    got = df.set_index("applicant_id")["inconsistent"].reindex(original["applicant_id"]).to_numpy()
+    anyw = wrong.any(axis=1).to_numpy()
+    add("clean", duplicates_added=len(raw) - len(original), duplicates_removed=n_dup, **{f"n_{c}": int(wrong[c].sum()) for c in wrong},
+        **{f"caught_{c}": got[wrong[c].to_numpy()].mean() for c in wrong}, false_alarm=got[~anyw].mean())
+    R["proxy"] = [{"seed": seed, **r} for r in proxy_table(dev).to_dict("records")]
+    for r in R["models"]:
+        if r["model"] == "Our hybrid":
+            r["fields"] = " ".join(hy.fields)
+        if r["model"] == "Genetic algorithm":
+            r["fields"] = " ".join(ga_fields)
+
+    checks = {"seats": all(int(p.sum()) == seats for n, p in preds.items() if n != "Past decisions"),
+              "marks_always_used": set(MARKS) <= set(hy.fields), "no_sensitive": not set(hy.fields) & set(SENSITIVE), "marks_never_hurt": all(v > 0 for v in hy.points().values()),
+              "context_share_within_cap": hy.share <= max(SHARES), "context_seats_only_for_context": bool(is_context(test)[seat == 2].all()),
+              "ga_found_best": R["search"][0]["ga_is_best"], "awards_within_budget": int((ours > 0).sum()) <= k, "awards_only_admitted": not ((ours > 0) & ~new).any()}
+    extra = worked_examples(hy, test, new, seat, cut, tree, dev, ours) if seed == MAIN else None
+    return R, checks, extra
+
+
+# ---------------------------------------------------------------- worked examples (one dataset)
+def worked_examples(hy, test, new, seat, cut, tree, dev, ours):
+    s, X = hy.score(test), hy.matrix(test)
+    typical = np.median(hy.matrix(dev), 0)
+    base = float(((typical - hy.mu) / hy.sd) @ hy.lr.coef_[0] + hy.lr.intercept_[0])
+    contrib = (X - typical) / hy.sd * hy.lr.coef_[0]
+    full = ~test[hy.fields].isna().any(axis=1).to_numpy() & ~test["inconsistent"].to_numpy() & test["monthly_income_k"].notna().to_numpy()
+    q, low = test["truly_qualified"].eq(1).to_numpy(), test["income_band"].eq(0).to_numpy()
+    near = np.flatnonzero(full & ~new & q & (s < cut) & (seat == 0) & ~known_fail(test))
+    i = near[np.argsort(-s[near])[len(near) // 4]]
+    pts = hy.points()
+
+    def card(j):
+        f = facts_for(test.iloc[j])
+        if seat[j] == 1:
+            f.add("RankWithinSeats")
+        if seat[j] == 2:
+            f |= {"ContextProved", "RankWithinContextSeats"}
+        if ours[j] == 1:
+            f.add("RankWithinNeedAwards")
+        if ours[j] == 2:
+            f.add("RankWithinMeritAwards")
+        known, trace = forward_chain(f)
+        return f, known, trace
+
+    def context_card():
+        c = np.flatnonzero(full & (seat == 2))
+        if not len(c):
+            return None
+        fc, _, tc = card(c[0])
+        return {"values": {k: float(test.iloc[c[0]][k]) for k in MARKS}, "score": float(s[c[0]]), "facts": sorted(fc), "trace": tc}
+
+    f, _, trace = card(i)
+    ok, need = backward_chain("RecommendAdmission", f)
+    j = int(np.flatnonzero(full & new & (ours == 1))[0])
+    fj, _, tj = card(j)
+    r = int(np.flatnonzero(known_fail(test) & full)[0])
+    fr, _, _ = card(r)
+    return {
+        "refused_near_cutoff": {
+            "values": {c: float(v) for c, v in zip(hy.fields, X[i])}, "typical": {c: float(v) for c, v in zip(hy.fields, typical)},
+            "score": float(s[i]), "typical_score": base, "cut_off": float(cut), "contributions": {c: float(v) for c, v in zip(hy.fields, contrib[i])},
+            "adds_up": bool(abs(base + contrib[i].sum() - s[i]) < 1e-9), "extra_marks_needed": {c: float((cut - s[i]) / p) for c, p in pts.items()},
+            "rank": int((s > s[i]).sum() + 1), "facts": sorted(f), "trace": trace, "proved": ok, "missing_facts": need},
+        "context_seat": context_card(),
+        "need_award": {"values": {c: float(test.iloc[j][c]) for c in MARKS + ["monthly_income_k"]}, "facts": sorted(fj), "trace": tj},
+        "fails_rule": {"values": {c: float(test.iloc[r][c]) for c in MARKS}, "facts": sorted(fr), "missing_facts": backward_chain("Eligible", fr)[1]},
+        "points_per_unit": {k: float(v) for k, v in pts.items()}, "intercept": float(hy.lr.intercept_[0] - (hy.mu / hy.sd) @ hy.lr.coef_[0]),
+        "fields": hy.fields, "share": hy.share, "ga_history": hy.history,
+        "tree": export_text(tree[-1], feature_names=list(tree[0].get_feature_names_out(FEATURES)), decimals=1), "tree_leaves": int(tree[-1].get_n_leaves()),
+    }
+
+
 # ---------------------------------------------------------------- main
 def main():
     OUT.mkdir(exist_ok=True)
-    FIG.mkdir(exist_ok=True)
-    df = make_applicants(seed=SEED)
-    df.to_csv(OUT / "applicants_synthetic.csv", index=False)
-    train, rest = train_test_split(df, test_size=0.4, stratify=df["admitted"], random_state=SEED)
-    val, test = train_test_split(rest, test_size=0.5, stratify=rest["admitted"], random_state=SEED)
-    ytr = train["admitted"]
-    print(f"train {len(train)}  val {len(val)}  test {len(test)}")
-
-    # ---- A. The four approaches, as a typical team would first build them (all fields, accuracy only)
-    rules = Model("Symbolic rules", make_rules(), FEATURES).fit(train, ytr)
-    mlp = Model("Neural network", make_mlp(), FEATURES).fit(train, ytr)
     t0 = time.perf_counter()
-    bits, t_ga, _, ga_hist0 = run_ga(len(FEATURES), lr_fitness(train, val, FEATURES, 0), seed=SEED)
-    ga_feats = [f for f, b in zip(FEATURES, bits) if b]
-    ga_s = time.perf_counter() - t0
-    ga = Model("Genetic algorithm", make_lr(), ga_feats, threshold=round(t_ga, 2)).fit(train, ytr)
-    ga.train_s += ga_s
-    ens = Model("Ensemble", make_ensemble(), FEATURES).fit(train, ytr)
-    approaches = [rules, mlp, ga, ens]
-    comp = pd.DataFrame([evaluate(m, test) for m in approaches])
-    comp.to_csv(OUT / "comparison_admission.csv", index=False)
-    print(comp[["model", "accuracy_vs_past", "accuracy_vs_true", "max_sel_gap", "train_seconds"]].round(3))
-
-    names = rules.pipe[0].get_feature_names_out(FEATURES)
-    rule_text = export_text(rules.pipe[-1], feature_names=list(names), decimals=1)
-    (OUT / "rules_admission.txt").write_text(rule_text)
-
-    # ---- B. Fairness ladder: start from the most accurate model and add one safeguard at a time
-    l1 = Model("Remove sensitive fields", make_ensemble(), ALLOWED).fit(train, ytr)
-    bits_f, _, _, ga_hist = run_ga(len(ALLOWED), lr_fitness(train, val, ALLOWED, LAMBDA), seed=SEED)
-    fair_feats = [f for f, b in zip(ALLOWED, bits_f) if b]
-    l2 = Model("+ GA fairness-aware feature choice", make_ensemble(), fair_feats).fit(train, ytr)
-    l3 = Model("+ Reweighing", make_ensemble(), fair_feats).fit(train, ytr, reweigh(train, ytr))
-    hybrid = Model("+ Rules gate & fair threshold (final hybrid)", l3.pipe, fair_feats, gate=True)
-    hybrid.threshold = tune_threshold(hybrid.proba(val), val, val["admitted"], LAMBDA, passes_gate(val))
-    hybrid.train_s = l3.train_s
-    base = Model("Ensemble, all fields (most accurate)", ens.pipe, FEATURES)
-    base.train_s = ens.train_s
-    ladder = pd.DataFrame([evaluate(m, test) for m in [base, l1, l2, l3, hybrid]])
-    ladder.to_csv(OUT / "fairness_ladder.csv", index=False)
-    print(ladder[["model", "accuracy_vs_past", "accuracy_vs_true", "max_sel_gap"]].round(3))
-
-    # Human-review load of the hybrid: key data missing, or score close to the cut-off.
-    p = hybrid.proba(test)
-    missing_key = test[["hssc_pct", "entry_test"]].isna().any(axis=1).to_numpy()
-    borderline = np.abs(p - hybrid.threshold) < 0.05
-    review = {"missing_key_data": missing_key.mean(), "borderline": borderline.mean(),
-              "total_flagged": (missing_key | borderline).mean(),
-              "gate_failed": (~passes_gate(test)).mean()}
-
-    # ---- C. Trade-off curve: the full hybrid at different fairness weights
-    sweep = []
-    for lam in LAMBDAS:
-        m, _ = build_hybrid(train, val, lam)
-        r = evaluate(m, test)
-        r.update(lam=lam, n_features=len(m.features), features=", ".join(m.features), threshold=m.threshold)
-        sweep.append(r)
-        print(f"lambda {lam}: acc_past {r['accuracy_vs_past']:.3f} acc_true {r['accuracy_vs_true']:.3f} gap {r['max_sel_gap']:.3f}")
-    sweep = pd.DataFrame(sweep)
-    sweep.to_csv(OUT / "tradeoff_sweep.csv", index=False)
-
-    # ---- D. Scholarship (rare class, 8%): imbalance handling
-    yts, yvs = train["scholarship"], val["scholarship"]
-    s_rules = Model("Symbolic rules", make_rules("balanced"), FEATURES).fit(train, yts)
-    s_mlp = Model("Neural network", make_mlp(), FEATURES).fit(train, yts)
-    t0 = time.perf_counter()
-    sb, st, _, _ = run_ga(len(FEATURES), lr_fitness(train, val, FEATURES, 0, "scholarship", "f1", "balanced"), seed=SEED)
-    s_ga = Model("Genetic algorithm", make_lr("balanced"), [f for f, b in zip(FEATURES, sb) if b],
-                 threshold=round(st, 2)).fit(train, yts)
-    s_ga.train_s += time.perf_counter() - t0
-    s_ens = Model("Ensemble", make_ensemble("balanced"), FEATURES).fit(train, yts)
-    for m in (s_rules, s_mlp, s_ens):
-        m.threshold = tune_threshold(m.proba(val), val, yvs, metric="f1")
-    s_naive = Model("Ensemble, no imbalance handling", make_ensemble(), FEATURES).fit(train, yts)
-    sch = []
-    for m in (s_rules, s_mlp, s_ga, s_ens, s_naive):
-        pred, pr = m.predict(test), m.proba(test)
-        y = test["scholarship"]
-        sch.append({"model": m.name, "pr_auc": average_precision_score(y, pr), "f1": f1_score(y, pred),
-                    "recall": recall_score(y, pred), "precision": precision_score(y, pred, zero_division=0),
-                    "threshold": m.threshold})
-    sch = pd.DataFrame(sch)
-    sch.to_csv(OUT / "scholarship_imbalance.csv", index=False)
-    print(sch.round(3))
-
-    # ---- E. Robustness to extra missing values and noise (test set only)
-    rng = np.random.default_rng(SEED)
-    robust_models = approaches + [hybrid]
-    labels = ["Symbolic rules", "Neural network", "Genetic algorithm", "Ensemble", "Hybrid (ours)"]
-    rob = []
-    for kind, levels in (("missing", [0, 0.1, 0.2, 0.3, 0.4]), ("noise", [0, 0.25, 0.5, 0.75, 1.0])):
-        for lvl in levels:
-            reps = 5 if lvl else 1
-            accs = np.zeros(len(robust_models))
-            for _ in range(reps):
-                d = corrupt(test, **{kind: lvl}, rng=rng)
-                accs += [accuracy_score(test["admitted"], m.predict(d)) for m in robust_models]
-            for lab, a in zip(labels, accs / reps):
-                rob.append({"kind": kind, "level": lvl, "model": lab, "accuracy_vs_past": a})
-    rob = pd.DataFrame(rob)
-    rob.to_csv(OUT / "robustness.csv", index=False)
-
-    # ---- F. Explanations for the hybrid
-    pi = permutation_importance(hybrid.pipe, test[fair_feats], test["admitted"], scoring="accuracy",
-                                n_repeats=10, random_state=SEED)
-    importance = pd.Series(pi.importances_mean, index=fair_feats).sort_values(ascending=False)
-    importance.to_csv(OUT / "hybrid_feature_importance.csv", header=["accuracy_drop"])
-
-    med = train[fair_feats].median()
-    pt = hybrid.proba(test)
-    cand = test[(test["income_band"] == 0) & (test["truly_qualified"] == 1) & passes_gate(test)
-                & (pt < hybrid.threshold) & (pt > hybrid.threshold - 0.15)
-                & test[fair_feats].notna().all(axis=1).to_numpy()]
-    row = cand.iloc[[0]] if len(cand) else test.iloc[[0]]
-    p0 = hybrid.proba(row)[0]
-    contrib = {}
-    for f in fair_feats:
-        alt = row.copy()
-        alt[f] = med[f]
-        contrib[f] = p0 - hybrid.proba(alt)[0]  # >0: this applicant's value raised the score vs a typical one
-    top = sorted(contrib.items(), key=lambda kv: -abs(kv[1]))[:4]
-    flip_feat = "entry_test" if "entry_test" in fair_feats else fair_feats[0]
-    needed = None
-    alt = row.copy()
-    for k in range(1, 41):
-        alt[flip_feat] = row[flip_feat].iloc[0] + k
-        if hybrid.predict(alt)[0] == 1:
-            needed = k
-            break
-    explanation = {
-        "applicant": {f: (None if pd.isna(row[f].iloc[0]) else float(row[f].iloc[0])) for f in fair_feats},
-        "group": {"income_band": int(row["income_band"].iloc[0]), "rural": int(row["rural"].iloc[0]),
-                  "female": int(row["female"].iloc[0])},
-        "score": float(p0), "threshold": hybrid.threshold,
-        "recommendation": "admit" if p0 >= hybrid.threshold else "not recommended",
-        "sent_to_human_review": bool(abs(p0 - hybrid.threshold) < 0.05),
-        "top_factors": [{"feature": f, "value": explanation_value(row, f), "typical": float(med[f]),
-                         "effect_on_score": float(v)} for f, v in top],
-        "counterfactual": {"feature": flip_feat, "points_needed": needed},
-    }
-    (OUT / "sample_explanation.json").write_text(json.dumps(explanation, indent=2))
-
-    # ---- G. Figures
-    fig_tradeoff(comp, sweep)
-    fig_ladder(ladder)
-    fig_group_gaps(test, ens, hybrid)
-    fig_robustness(rob, labels)
-    fig_ga(ga_hist)
-
-    # ---- H. Summary
-    write_summary(df, comp, ladder, sweep, sch, rob, importance, explanation, review,
-                  ga_feats, t_ga, fair_feats, hybrid.threshold, rule_text)
-    print("done ->", OUT)
-
-
-def explanation_value(row, f):
-    v = row[f].iloc[0]
-    return None if pd.isna(v) else float(v)
-
-
-# ---------------------------------------------------------------- figures
-def pct(x):
-    return 100 * np.asarray(x, dtype=float)
-
-
-def fig_tradeoff(comp, sweep):
-    chosen = sweep[sweep["lam"] == LAMBDA].iloc[0]
-    ens = comp[comp["model"] == "Ensemble"].iloc[0]
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), sharex=True)
-    for ax, col, title in ((axes[0], "accuracy_vs_past", "Agreement with past (biased) decisions"),
-                           (axes[1], "accuracy_vs_true", "Accuracy against true qualification")):
-        ax.scatter(pct(comp["max_sel_gap"]), pct(comp[col]), s=60, color=GRAY, edgecolor="white", lw=2,
-                   zorder=3, label="The four approaches (accuracy only)")
-        # label placement per panel: (dx, dy, horizontal alignment)
-        place = {"Ensemble": (0, 10, "center"), "Symbolic rules": (-8, 0, "right"),
-                 "Neural network": (0, -13, "center"),
-                 "Genetic algorithm": (0, -13, "center") if col == "accuracy_vs_past" else (0, 10, "center")}
-        for _, r in comp.iterrows():
-            dx, dy, ha = place[r["model"]]
-            ax.annotate(r["model"], (100 * r["max_sel_gap"], 100 * r[col]), textcoords="offset points",
-                        xytext=(dx, dy), fontsize=8, color=INK, ha=ha, va="center")
-        ax.scatter([100 * chosen["max_sel_gap"]], [100 * chosen[col]], s=90, color=C[0], edgecolor="white",
-                   lw=2, zorder=4, label="Our hybrid (λ = 1)")
-        ax.annotate("Our hybrid", (100 * chosen["max_sel_gap"], 100 * chosen[col]), textcoords="offset points",
-                    xytext=(0, 10), fontsize=9, color=INK, ha="center", fontweight="bold")
-        ax.annotate("", xy=(100 * chosen["max_sel_gap"] + 0.4, 100 * chosen[col]),
-                    xytext=(100 * ens["max_sel_gap"] - 0.4, 100 * ens[col]),
-                    arrowprops=dict(arrowstyle="-|>", color=C[0], lw=1.5, shrinkA=6, shrinkB=6))
-        ax.set_title(title, loc="left")
-        ax.set_xlabel("Largest admit-rate gap between groups (pp)")
-        ax.set_xlim(4, 25)
-        lo = min(comp[col].min(), chosen[col]) * 100
-        ax.set_ylim(lo - 1.5, max(comp[col].max(), chosen[col]) * 100 + 1.5)
-    axes[0].set_ylabel("Accuracy (%)")
-    axes[1].legend(loc="upper right", fontsize=8)
-    fig.suptitle("From the most accurate model to our hybrid: fairer, and closer to the truth",
-                 x=0.01, y=1.02, ha="left", fontsize=12, fontweight="bold", color=INK)
-    fig.text(0.01, -0.04, "Synthetic data (5,000 made-up applicants), test set of 1,000. Accuracy axes do not start at 0.",
-             fontsize=8, color=INK2)
-    fig.savefig(FIG / "fig_tradeoff.png")
-    plt.close(fig)
-
-
-def fig_ladder(ladder):
-    labels = ["All fields\n(most accurate)", "Remove\nsensitive fields", "+ GA fair\nfeature choice",
-              "+ Reweighing", "+ Rules gate &\nfair threshold"]
-    y = np.arange(len(labels))[::-1]
-    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharey=True)
-    specs = ((axes[0], "max_sel_gap", "Largest admit-rate gap (pp)", C[1]),
-             (axes[1], "accuracy_vs_past", "Agreement with past decisions (%)", C[0]))
-    for ax, col, title, color in specs:
-        vals = pct(ladder[col])
-        ax.barh(y, vals, color=color, height=0.55)
-        for yi, v in zip(y, vals):
-            ax.text(v + vals.max() * 0.01, yi, f"{v:.1f}", va="center", fontsize=9, color=INK)
-        ax.set_title(title, loc="left")
-        ax.grid(axis="y", visible=False)
-        if col == "accuracy_vs_past":
-            ax.set_xlim(50, 100)
-    axes[0].set_yticks(y, labels)
-    fig.suptitle("Adding safeguards one at a time (test set)", x=0.01, y=1.03, ha="left",
-                 fontsize=12, fontweight="bold", color=INK)
-    fig.text(0.01, -0.03, "Synthetic data. Accuracy axis starts at 50%.", fontsize=8, color=INK2)
-    fig.savefig(FIG / "fig_fairness_ladder.png")
-    plt.close(fig)
-
-
-def fig_group_gaps(test, ens, hybrid):
-    sources = [("Past committee decisions", test["admitted"].to_numpy(), GRAY),
-               ("Most accurate model (ensemble, all fields)", ens.predict(test), C[1]),
-               ("Our hybrid", hybrid.predict(test), C[0])]
-    groups = [("income", "Low income vs others"), ("rural", "Rural vs urban"), ("gender", "Female vs male")]
-    y = np.arange(len(groups))[::-1]
-    fig, ax = plt.subplots(figsize=(8, 3.6))
-    h = 0.24
-    for i, (name, pred, color) in enumerate(sources):
-        gaps = selection_gaps(pred, test)
-        vals = [100 * gaps[g] for g, _ in groups]
-        ax.barh(y + (1 - i) * h, vals, height=h - 0.03, color=color, label=name)
-        for yi, v in zip(y + (1 - i) * h, vals):
-            ax.text(v + (0.4 if v >= 0 else -0.4), yi, f"{v:.1f}", va="center",
-                    ha="left" if v >= 0 else "right", fontsize=8, color=INK)
-    ax.axvline(0, color=INK2, lw=1)
-    ax.set_yticks(y, [g[1] for g in groups])
-    ax.grid(axis="y", visible=False)
-    ax.set_xlabel("How many percentage points less often the group is admitted")
-    ax.legend(loc="lower right", fontsize=8)
-    ax.set_title("Admit-rate gap by group (0 = equal; truly qualified share is equal in every group)",
-                 loc="left", fontsize=10)
-    fig.savefig(FIG / "fig_group_gaps.png")
-    plt.close(fig)
-
-
-def fig_robustness(rob, labels):
-    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharey=True)
-    for ax, kind, xlabel in ((axes[0], "missing", "Extra share of values blanked (%)"),
-                             (axes[1], "noise", "Noise added (× each field's std. dev.)")):
-        sub = rob[rob["kind"] == kind]
-        colors = {"Hybrid (ours)": C[0], "Ensemble": C[1], "Symbolic rules": C[2],
-                  "Neural network": C[3], "Genetic algorithm": C[4]}
-        for lab in labels:
-            s = sub[sub["model"] == lab]
-            x = pct(s["level"]) if kind == "missing" else s["level"].to_numpy()
-            ax.plot(x, pct(s["accuracy_vs_past"]), "-o", color=colors[lab], lw=2, ms=5, label=lab)
-        ax.set_xlabel(xlabel)
-        ax.set_title("Missing values" if kind == "missing" else "Noisy values", loc="left")
-    axes[0].set_ylabel("Agreement with past decisions (%)")
-    axes[1].legend(loc="lower left", fontsize=8)
-    fig.suptitle("Robustness on the test set (average of 5 runs)", x=0.01, y=1.02, ha="left",
-                 fontsize=12, fontweight="bold", color=INK)
-    fig.savefig(FIG / "fig_robustness.png")
-    plt.close(fig)
-
-
-def fig_ga(history):
-    best, mean = zip(*history)
-    fig, ax = plt.subplots(figsize=(6, 3.4))
-    gens = np.arange(len(best))
-    ax.plot(gens, best, color=C[0], lw=2, label="Best chromosome")
-    ax.plot(gens, mean, color=C[1], lw=2, label="Population average")
-    ax.set_xlabel("Generation")
-    ax.set_ylabel("Fitness = accuracy − λ × gap")
-    ax.set_title("Genetic algorithm convergence (λ = 1)", loc="left")
-    fig.text(0.01, -0.04, "Dips in the average: offspring that break the 30–40% seat limit score −1.",
-             fontsize=8, color=INK2)
-    ax.legend(loc="lower right", fontsize=8)
-    fig.savefig(FIG / "fig_ga_convergence.png")
-    plt.close(fig)
-
-
-# ---------------------------------------------------------------- summary
-def write_summary(df, comp, ladder, sweep, sch, rob, importance, expl, review,
-                  ga_feats, t_ga, fair_feats, thr, rule_text):
-    p = "{:.1%}"
-    fair_cols = {"model": "Model", "accuracy_vs_past": "Acc. vs past", "accuracy_vs_true": "Acc. vs truth", "admit_rate": "Admit rate",
-                 "sel_gap_income": "Gap: income", "sel_gap_rural": "Gap: rural", "sel_gap_gender": "Gap: gender",
-                 "eo_gap_income": "Qualified gap: income", "min_ratio": "Lowest ratio", "train_seconds": "Train (s)",
-                 "size": "Model size"}
-    fmt = {c: p for c in fair_cols if c not in ("model", "min_ratio", "train_seconds", "size")}
-    fmt["min_ratio"] = "{:.2f}"
-    fmt["train_seconds"] = "{:.2f}"
-    miss = rob[(rob["kind"] == "missing")].pivot(index="model", columns="level", values="accuracy_vs_past")
-    noise = rob[(rob["kind"] == "noise")].pivot(index="model", columns="level", values="accuracy_vs_past")
-    drop = pd.DataFrame({"model": miss.index, "drop_missing_40": miss[0] - miss[0.4],
-                         "drop_noise_1sd": noise[0] - noise[1.0]})
-    s = f"""# CEP Phase 1 – Experiment results
-
-Synthetic data only: {len(df):,} made-up applicants, generated by `experiment/data.py` (seed {SEED}).
-Split 60/20/20 into train / validation / test. All numbers below are on the **test set** ({int(len(df) * 0.2):,} applicants).
-
-**Built into the data on purpose**
-- True ability has the same spread in every group, so about 35% of each group is truly qualified.
-- Low-income and rural applicants score lower on measured tests: they have the same ability but fewer resources.
-- Past committee decisions also penalise low-income, rural and female applicants directly.
-- About 5–12% of values are missing. Low-income applicants leave the income field blank more often.
-- Scholarships are rare: 8% of applicants.
-
-**What the measures mean**
-- **Acc. vs past:** how often the model agrees with past committee decisions. This is the usual "accuracy", but it rewards copying old bias.
-- **Acc. vs truth:** how often the model agrees with who is truly qualified. Only a synthetic study can measure this.
-- **Gap:** how many percentage points more often the advantaged group is admitted (others vs low-income, urban vs rural, male vs female). 0 means equal.
-- **Qualified gap:** the same gap, counted among truly qualified applicants only (equal opportunity).
-- **Lowest ratio:** the four-fifths rule. For each group, the lower admit rate divided by the higher one; the table shows the worst of the three groups. Below 0.80 signals adverse impact.
-
-## 1. The four approaches (admission, built for accuracy only, all fields)
-
-{md_table(comp, fair_cols, fmt)}
-- The GA searched {len(FEATURES)} fields plus the cut-off over 40 generations of 50 chromosomes. It kept {len(ga_feats)} fields ({', '.join(ga_feats)}) and a cut-off of {t_ga:.2f}.
-- The learned rules (decision tree, depth 4) are in `rules_admission.txt`.
-
-## 2. Fairness ladder: start from the most accurate model, add one safeguard at a time
-
-{md_table(ladder, fair_cols, fmt)}
-- Sensitive fields that are never used for the admission decision: {', '.join(SENSITIVE)}.
-- With the fairness penalty (λ = {LAMBDA}), the GA kept these fields: {', '.join(fair_feats)}.
-- Final cut-off: {thr:.2f}.
-- Admission models tuned on validation data (GA and thresholds) must admit {CAPACITY[0]:.0%}–{CAPACITY[1]:.0%} of applicants, because seats are fixed.
-- The rules gate rejects an applicant only when a known HSSC mark is below 50% or a known entry-test score is below 33. A missing value goes to a human instead of being rejected.
-
-**Human-review load of the final hybrid (test set)**
-- {review['missing_key_data']:.1%} of applicants are missing key data.
-- {review['borderline']:.1%} have a score within 0.05 of the cut-off.
-- **{review['total_flagged']:.1%} in total are sent to the committee for a closer look.**
-- {review['gate_failed']:.1%} fail the rules gate.
-
-## 3. Trade-off sweep (full hybrid at different fairness weights λ)
-
-{md_table(sweep, {'lam': 'λ', 'accuracy_vs_past': 'Acc. vs past', 'accuracy_vs_true': 'Acc. vs truth', 'max_sel_gap': 'Largest gap', 'min_ratio': 'Lowest ratio', 'n_features': '# fields', 'threshold': 'Cut-off'}, {'lam': '{:g}', 'accuracy_vs_past': p, 'accuracy_vs_true': p, 'max_sel_gap': p, 'min_ratio': '{:.2f}', 'n_features': '{}', 'threshold': '{:.2f}'})}
-## 4. Scholarships (8% positive): handling the rare class
-
-{md_table(sch, {'model': 'Model', 'pr_auc': 'PR-AUC', 'f1': 'F1', 'recall': 'Recall', 'precision': 'Precision', 'threshold': 'Cut-off'}, {'pr_auc': '{:.3f}', 'f1': '{:.3f}', 'recall': '{:.3f}', 'precision': '{:.3f}', 'threshold': '{:.2f}'})}
-- Rules, GA and ensemble use class weighting, and their cut-off is tuned on validation data for F1.
-- The neural network has no class-weight option in scikit-learn, so only its cut-off is tuned.
-- The last row is the ensemble with no imbalance handling and a 0.5 cut-off.
-
-## 5. Robustness (accuracy drop vs past decisions)
-
-{md_table(drop, {'model': 'Model', 'drop_missing_40': 'Drop at +40% missing', 'drop_noise_1sd': 'Drop at 1 SD noise'}, {'drop_missing_40': p, 'drop_noise_1sd': p})}
-## 6. Explainability of the final hybrid
-
-**Global:** permutation importance, i.e. the accuracy lost when one field is shuffled.
-
-{md_table(importance.reset_index().set_axis(['field', 'drop'], axis=1), {'field': 'Field', 'drop': 'Accuracy drop'}, {'drop': '{:.3f}'})}
-**Local:** one low-income, truly qualified applicant whom the hybrid does not recommend.
-- Score {expl['score']:.2f}, against a cut-off of {expl['threshold']:.2f}.
-- Sent to human review: {'yes' if expl['sent_to_human_review'] else 'no'}.
-
-Top factors (effect on the score of this applicant's value compared with a typical value):
-""" + "".join(
-        f"- {f['feature']}: {f['value']} (typical {f['typical']:g}) → {f['effect_on_score']:+.3f}\n"
-        for f in expl["top_factors"]) + f"""
-Counterfactual: {('+' + str(expl['counterfactual']['points_needed']) + ' points on ' + expl['counterfactual']['feature'] + ' would flip the recommendation to admit.') if expl['counterfactual']['points_needed'] else 'no single-field change within 40 points flips it.'}
-
-## Figures (`results/figures/`)
-- `fig_tradeoff.png`: accuracy vs fairness, with the four approaches and the hybrid curve.
-- `fig_fairness_ladder.png`: the effect of each safeguard.
-- `fig_group_gaps.png`: admit-rate gap by group for past decisions, the most accurate model, and our hybrid.
-- `fig_robustness.png`: accuracy as values go missing or get noisy.
-- `fig_ga_convergence.png`: GA best and average fitness by generation.
-"""
-    (OUT / "summary.md").write_text(s, encoding="utf-8")
+    pool = Parallel(n_jobs=min(8, os.cpu_count()))
+    done = pool(delayed(run_one)(s) for s in SEEDS)
+    for k in done[0][0]:
+        pd.DataFrame([r for R, _, _ in done for r in R[k]]).to_csv(OUT / f"{k}.csv", index=False)
+    checks = {c: all(ch[c] for _, ch, _ in done) for c in done[0][1]}
+    (OUT / "worked_examples.json").write_text(json.dumps({"checks": checks, **done[0][2]}, indent=1, ensure_ascii=False), encoding="utf8")
+    make_applicants(seed=MAIN).drop(columns=["applicant_id"]).to_csv(OUT / "applicants_synthetic.csv", index=False)
+    print("checks:", checks, f"{time.perf_counter() - t0:.0f}s")
 
 
 if __name__ == "__main__":
