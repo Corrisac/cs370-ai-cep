@@ -1,5 +1,5 @@
 # Fills in the contents page of the report and saves a PDF next to it (needs Microsoft Word).
-$f = Join-Path $PSScriptRoot 'CS370_CEP_Report_v2.docx'
+$f = Join-Path $PSScriptRoot 'CS370_CEP_Report_v3.docx'
 $word = New-Object -ComObject Word.Application
 $word.Visible = $false
 try {

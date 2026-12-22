@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf8")
 HERE = Path(__file__).parent
-f = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "CS370_CEP_Report_v2.docx"
+f = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "CS370_CEP_Report_v3.docx"
 xml = zipfile.ZipFile(f).read("word/document.xml").decode("utf8")
 paras = [re.sub(r"<w:tab/>", " ", p) for p in re.findall(r"<w:p[ >].*?</w:p>", xml, flags=re.S)]
 paras = ["".join(re.findall(r"<w:t(?: [^>]*)?>([^<]*)</w:t>", p)) for p in paras if "PAGEREF" not in p]

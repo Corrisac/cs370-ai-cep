@@ -1,7 +1,7 @@
 // Builds the CEP report (version 2) as a Word document: title page, contents, report, appendix.
 //   .venv\\Scripts\\python report\\collect_numbers.py     (collect the results first)
 //   node report/build_report.js
-// Output: report/CS370_CEP_Report_v2.docx. Open it in Word and update the contents page (report/finish.ps1 does both).
+// Output: report/CS370_CEP_Report_v3.docx. Open it in Word and update the contents page (report/finish.ps1 does both).
 const fs = require("fs");
 const path = require("path");
 const {
@@ -242,5 +242,5 @@ const doc = new Document({
   ],
 });
 
-const out = path.join(__dirname, "CS370_CEP_Report_v2.docx");
+const out = path.join(__dirname, "CS370_CEP_Report_v3.docx");
 Packer.toBuffer(doc).then(b => { fs.writeFileSync(out, b); console.log("wrote", out, `(${tableNo} tables, ${figNo} figures)`); });
